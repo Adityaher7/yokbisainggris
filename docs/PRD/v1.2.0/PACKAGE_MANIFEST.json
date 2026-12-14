@@ -1,0 +1,294 @@
+{
+  "product": "yokbisainggris",
+  "version": "1.2.0",
+  "status": "final_engineering_specification",
+  "generated_on": "2026-12-14",
+  "file_count": 58,
+  "files": [
+    {
+      "path": "DECISION_LOG.md",
+      "bytes": 3369,
+      "sha256": "9d51afafa4157d5194460b84f5aa20bb17772d09340940c21156258701b6071b"
+    },
+    {
+      "path": "FEATURE_BACKLOG.md",
+      "bytes": 1925,
+      "sha256": "588fdac15c88374e693e41f10590d25be796010f3b5c37742b27ef7c9c07c80f"
+    },
+    {
+      "path": "PRD_VERSION_HISTORY.md",
+      "bytes": 1034,
+      "sha256": "34ef4ba4cd4933efd8e57c759d1be02e1f8ab804bcaf3480b296fdf7b9d39acc"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2940,
+      "sha256": "d870285b3a4bc0a85dba64b47e0e0d3fb86a0d7e213bd9d3edae39beca38b104"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/01_Delivery_and_Decision_Baseline.md",
+      "bytes": 6119,
+      "sha256": "b9f6c72efb4d5e14240d3a7de1ab5420420c7a24aa3e792b285ccfbbb9b3963f"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/02_Domain_Requirements.md",
+      "bytes": 14017,
+      "sha256": "2818d033450124c5b71294955fde8103562b9a82812ffc2969aa71da127d5ca3"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/03_RBAC_and_Authorization.md",
+      "bytes": 4277,
+      "sha256": "566e3c8f5c9d81875664500f7b42270a59f827a9a993d9f2252a1693c56560d1"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/04_Physical_Data_Model.md",
+      "bytes": 9233,
+      "sha256": "2124dfddd6d6b137bc5a456f363dc38515ed20c3fdb9b291f87e43a3fc38baa1"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/05_API_Contract.md",
+      "bytes": 8245,
+      "sha256": "b1aa1a18ed675d8730851032b88e8986c9e11d804650aaff308269746e3311af"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/06_Learning_Engine.md",
+      "bytes": 7286,
+      "sha256": "b2d8ae3b78fd026ddfbddeda2756fbcfabfa5bbcf0614d9f931e96d6db3c862f"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/07_Social_AI_and_Safety.md",
+      "bytes": 6004,
+      "sha256": "79d5bd025f8b5bcdf6d09cd693fd48b0e5a01cd32b7ce707415a8b3db61188d1"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/08_Competition_Specification.md",
+      "bytes": 4219,
+      "sha256": "50373629220dd46eb85a86265dc1d5718708e7729af992ac40921349ddaf92e0"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/09_Cats_and_Companions.md",
+      "bytes": 4492,
+      "sha256": "051c4a1a684eb3c09f0734f15165d6abf2c32a0aec79bdd90153f6a091cc715c"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/10_Offline_and_Sync_Protocol.md",
+      "bytes": 4001,
+      "sha256": "37afd9c9c945ac36de24fc801db8ddc7036a1e7f41fa16f21621e127228e927a"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/11_CMS_and_Content_Operations.md",
+      "bytes": 3128,
+      "sha256": "1b8ced5a14e7d0c9a033fd6dca3a32dd48561d481d04f350ab5ef3b9fa770c50"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/12_Security_and_Privacy_Controls.md",
+      "bytes": 5552,
+      "sha256": "467b5722ec6754c769aed0d4de825529dc632cdea52effb3a18deb8a09062475"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/13_NFR_and_Quality_Gates.md",
+      "bytes": 3576,
+      "sha256": "cbb4791e9283b3a495aa532dbc4fda75c49ff8d354f78496f586c2c588693438"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/14_Test_Plan_and_Traceability.md",
+      "bytes": 4891,
+      "sha256": "21b2de8cf01ce5bcea2853486804bf312e3784389f055adced3455d1ad9b0f84"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/15_Deployment_and_Operations.md",
+      "bytes": 3328,
+      "sha256": "7346c0091742c8ef955c152d009f398ecf04449fa81d3ec00c5c3bf15e4f2cb3"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/16_Physical_Schema_Dictionary.md",
+      "bytes": 17953,
+      "sha256": "464bcac822d860e3f9ccf609ac5e36d1c99f647a3cc2557f0ac799d867902c28"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/17_API_Endpoint_Contracts_Addendum.md",
+      "bytes": 9164,
+      "sha256": "07c61664ff8cf082f9cd62c3593429c368b1e5879c42564ac567ed6e013c4e3d"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/18_Consent_and_Native_Mode_Interaction.md",
+      "bytes": 5956,
+      "sha256": "8a04934239a1584490c8acb74043b8090159068b492a25d8688e7a36777b86d2"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/19_Requirement_Acceptance_Catalogue.md",
+      "bytes": 6629,
+      "sha256": "8e854db8ce6b3e2e46bdf8df5a146ca22b1a2afd9925f7092dde7bb79833ce0d"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/20_Operational_State_Machines.md",
+      "bytes": 5386,
+      "sha256": "def93c513e1d206cc73774a1e0caaf4bfc0aa3b32f78a7c56457305c1c2ff4e2"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/21_Implementation_Readiness_Checklist.md",
+      "bytes": 3911,
+      "sha256": "f2de2910a08c2ac3d4ff659a80f8716be01d9c202ed35bb48139b1fcce5b643b"
+    },
+    {
+      "path": "docs/IMPLEMENTATION/22_v1.2.0_Closure_and_Conformance.md",
+      "bytes": 2345,
+      "sha256": "cea056f7a7a93721bba7158c387ca54ac81b86b8c02b10c32c45639bb43a690e"
+    },
+    {
+      "path": "docs/PRD/00_PRD_Master.md",
+      "bytes": 8200,
+      "sha256": "d5f342d2d604814f2bf9e99bab74e3c2b469c6d6a26e53577593b85eae5acf90"
+    },
+    {
+      "path": "docs/PRD/01_Product_Vision_and_Strategy.md",
+      "bytes": 2441,
+      "sha256": "754d6f4b24ba682b3e62349e926b1e14ac1513befb46b27530e461b341fa8ba5"
+    },
+    {
+      "path": "docs/PRD/02_Feature_Inventory.md",
+      "bytes": 4110,
+      "sha256": "881760756833fc0ded72f35730bad426553829a4f2992738815dcc09b58d572f"
+    },
+    {
+      "path": "docs/PRD/03_Functional_Requirements.md",
+      "bytes": 5037,
+      "sha256": "50d01c5bd3a7a15c683125ab7c97ad8c2f3f2857dc699ec6b714fd06ffb31cdc"
+    },
+    {
+      "path": "docs/PRD/04_User_Stories_and_User_Flows.md",
+      "bytes": 4786,
+      "sha256": "ae8577896b252e763aebc26bbe31079f9319be81d69a04877aeeb3bd4b4ff8ea"
+    },
+    {
+      "path": "docs/PRD/05_Technical_Architecture.md",
+      "bytes": 3128,
+      "sha256": "f10bf4fb8dbc1e1f213e382620a2040efe5776d2573a8cf6cfb53239c8d07194"
+    },
+    {
+      "path": "docs/PRD/06_Database_Design.md",
+      "bytes": 4094,
+      "sha256": "3a2810c2e7b76ba9815a6b88fe70edfe6b6889849c09220c69d95bfbf0c5e796"
+    },
+    {
+      "path": "docs/PRD/07_API_and_Integration_Specification.md",
+      "bytes": 3713,
+      "sha256": "151d7ae76e389309230d8ea392bb7d24ddd2f0713f52a53a2fc2d6a5ff52ae6e"
+    },
+    {
+      "path": "docs/PRD/08_UI_UX_Requirements.md",
+      "bytes": 4230,
+      "sha256": "d04fb87b42ee2e33908dd4ecf6224f5a84ee8302cc568992f469015be3d1984e"
+    },
+    {
+      "path": "docs/PRD/09_Security_and_Privacy_Requirements.md",
+      "bytes": 4029,
+      "sha256": "e1ea2f6a47ea03de939c134a7226892142824f02164ece148476620adcb4afde"
+    },
+    {
+      "path": "docs/PRD/10_AI_and_Media_Requirements.md",
+      "bytes": 2935,
+      "sha256": "ef3530dbc8578d4b9b856a57c9a9f15b94147819afd707bce4b3d228112b517b"
+    },
+    {
+      "path": "docs/PRD/11_Offline_and_Synchronization.md",
+      "bytes": 2033,
+      "sha256": "7530870aa1b367e4977318ae8d3a39c1ecb8f0c035fe75c780f392330866c11a"
+    },
+    {
+      "path": "docs/PRD/12_Content_and_CMS_Requirements.md",
+      "bytes": 2276,
+      "sha256": "0acbd698745678538b9506dce76832df0fd4cfc383abaed20d32f1bf301c1908"
+    },
+    {
+      "path": "docs/PRD/13_Non_Functional_Requirements.md",
+      "bytes": 1972,
+      "sha256": "f759fbfe390f964b4d03cfce9619a6dee178d84aac433f87b773aa4ef8938436"
+    },
+    {
+      "path": "docs/PRD/14_QA_and_Test_Strategy.md",
+      "bytes": 2154,
+      "sha256": "de15e82e053213a2b1e3f14c9ec401bc65e5fb4dd10817bed254c3a66aaa07ae"
+    },
+    {
+      "path": "docs/PRD/15_MVP_and_Acceptance_Criteria.md",
+      "bytes": 4712,
+      "sha256": "097b08d09a66e10295b3441860523d7c25c41ca711615e6cb24abd2e9bbd20fd"
+    },
+    {
+      "path": "docs/PRD/16_Development_Roadmap.md",
+      "bytes": 3234,
+      "sha256": "e1de4b43add0e4bec0aa673f76641892173985f9ef2463e15d14ef21ca377836"
+    },
+    {
+      "path": "docs/PRD/17_Cost_and_Infrastructure_Strategy.md",
+      "bytes": 1717,
+      "sha256": "853b7ca318c5462e230f09408e7555809cf6c1ee87c852f300699b0552201b19"
+    },
+    {
+      "path": "docs/PRD/18_Traceability_Matrix.md",
+      "bytes": 1534,
+      "sha256": "0513d2f5d45c7f8f58b65b422f8c9d6f7a8a25ade2a2365619da11be4eb174aa"
+    },
+    {
+      "path": "docs/PRD/19_Final_Audit_Report.md",
+      "bytes": 4008,
+      "sha256": "f2e1bd23c16d4cdd509c974483ce197695ee3a2a56285a2ce5fd83241265696b"
+    },
+    {
+      "path": "docs/PRD/20_Open_Decisions_and_Risks.md",
+      "bytes": 4680,
+      "sha256": "30cb3e15b908b8900ac27ceef515224fb56903fe30e1cfc4474a23ce3c60c481"
+    },
+    {
+      "path": "docs/PRD/21_Glossary.md",
+      "bytes": 1145,
+      "sha256": "d213e74e0f7c40330bd52dd574f03f5bead7232841c39db658427922307e84c7"
+    },
+    {
+      "path": "docs/PRD/README.md",
+      "bytes": 464,
+      "sha256": "d97a0245946c51c58d5546071d4ed1738cf71f7edc5b9e9be85550793be7a9e6"
+    },
+    {
+      "path": "docs/PRODUCT/Content_Licensing_Policy.md",
+      "bytes": 699,
+      "sha256": "fab1be4a22bb425527c8c32903a81ce4b792259875584b8d38a0a26c46c85ccd"
+    },
+    {
+      "path": "docs/PRODUCT/Moderation_Policy.md",
+      "bytes": 813,
+      "sha256": "986ae7c065bc89b83807d1c6db010cab2212542a6fb365797342f5e4bd034e12"
+    },
+    {
+      "path": "docs/PRODUCT/Privacy_Notice_Draft.md",
+      "bytes": 1136,
+      "sha256": "24de7b7f18d4e8d41e8ca23ea74f72a6d3c61ac12d7bedff221ba038668ca8e9"
+    },
+    {
+      "path": "docs/PRODUCT/Terms_of_Service_Draft.md",
+      "bytes": 909,
+      "sha256": "4b6938606d5fd02870fd7d436c90d6f88a5b593ba0654434bccba404cc7c8d3b"
+    },
+    {
+      "path": "docs/TECHNICAL/API_Conventions.md",
+      "bytes": 693,
+      "sha256": "8b4c5f6eb6a128bd9c2a0ab4935dd1d75c29a20feab76a942d6952bb6548c649"
+    },
+    {
+      "path": "docs/TECHNICAL/Architecture_Decisions.md",
+      "bytes": 1249,
+      "sha256": "7dd12d27159eed3635cd1abf4677f5118357a3d46b229a5a2002cbfed405e010"
+    },
+    {
+      "path": "docs/TECHNICAL/Database_Migration_Strategy.md",
+      "bytes": 631,
+      "sha256": "eb6b893e5a45bc797c7cd3c6c08134a3d0689efd66fe3385f565cd418476f6c9"
+    },
+    {
+      "path": "docs/TECHNICAL/Security_Threat_Model.md",
+      "bytes": 1599,
+      "sha256": "3338144fc34823908d5b754a1d2993e0a2d364b1117cea7eb293249e78b13279"
+    }
+  ]
+}
