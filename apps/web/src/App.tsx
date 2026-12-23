@@ -1,4 +1,8 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import { AuthCard } from "./components/AuthCard";
+import { CourseList } from "./components/CourseList";
+import { LeaderboardCard } from "./components/LeaderboardCard";
+import { ProfileForm } from "./components/ProfileForm";
 import {
   api,
   type AuthUser,
@@ -257,153 +261,40 @@ function App() {
       )}
 
       <section style={{ marginBottom: "2rem", padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}>
-        {booting ? (
-          <p style={{ margin: 0 }}>Memeriksa sesi...</p>
-        ) : user ? (
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
-              <div>
-                <p style={{ margin: "0 0 0.35rem" }}>
-                  Login sebagai: <strong>{user.email_normalized}</strong> ({user.status})
-                </p>
-                {progress && (
-                  <p style={{ margin: 0 }}>
-                    Progress: <strong>{progress.completed_lessons} lesson selesai</strong> ·{" "}
-                    <strong>{progress.total_xp} XP</strong>
-                  </p>
-                )}
-              </div>
-              <button onClick={handleLogout} disabled={busyAction !== null}>
-                {busyAction === "logout" ? "Logging out..." : "Logout"}
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSaveProfile}
-              style={{
-                display: "flex",
-                gap: "0.75rem",
-                flexWrap: "wrap",
-                alignItems: "center",
-                marginTop: "1rem",
-                paddingTop: "1rem",
-                borderTop: "1px solid #444",
-              }}
-            >
-              <input
-                type="text"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Nama tampilan"
-                disabled={busyAction !== null}
-                required
-              />
-              <label style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                <input
-                  type="checkbox"
-                  checked={leaderboardOptIn}
-                  onChange={(e) => setLeaderboardOptIn(e.target.checked)}
-                  disabled={busyAction !== null}
-                />
-                Tampil di leaderboard
-              </label>
-              <button type="submit" disabled={busyAction !== null}>
-                {busyAction === "profile" ? "Menyimpan..." : "Simpan Profil"}
-              </button>
-            </form>
-          </div>
-        ) : (
-          <form onSubmit={handleLogin} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              disabled={busyAction !== null}
-              required
-            />
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              disabled={busyAction !== null}
-              required
-            />
-            <button type="submit" disabled={busyAction !== null}>
-              {busyAction === "login" ? "Masuk..." : "Login"}
-            </button>
-          </form>
+        <AuthCard
+          booting={booting}
+          user={user}
+          progress={progress}
+          email={email}
+          password={password}
+          busyAction={busyAction}
+          onEmailChange={setEmail}
+          onPasswordChange={setPassword}
+          onLogin={handleLogin}
+          onLogout={handleLogout}
+        />
+        {!booting && user && (
+          <ProfileForm
+            displayName={displayName}
+            leaderboardOptIn={leaderboardOptIn}
+            busyAction={busyAction}
+            onDisplayNameChange={setDisplayName}
+            onLeaderboardOptInChange={setLeaderboardOptIn}
+            onSubmit={handleSaveProfile}
+          />
         )}
       </section>
 
-      <section style={{ marginBottom: "2rem" }}>
-        <h2>Courses &amp; Lessons</h2>
-        {courses.length === 0 ? (
-          <p>Memuat courses...</p>
-        ) : (
-          courses.map((course) => (
-            <div
-              key={course.id}
-              style={{ marginBottom: "1rem", padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}
-            >
-              <h3 style={{ marginTop: 0 }}>
-                {course.title} <small>({course.level})</small>
-              </h3>
-              <p>{course.description}</p>
-              <ul style={{ paddingLeft: "1.25rem", marginBottom: 0 }}>
-                {(lessonsByCourse[course.id] ?? []).map((lesson) => {
-                  const isDone = completedIds.includes(lesson.id);
-                  const isSaving = busyAction === `lesson:${lesson.id}`;
-                  return (
-                    <li key={lesson.id} style={{ marginBottom: "0.65rem" }}>
-                      <strong>{lesson.title}</strong> ({lesson.xp_reward} XP) — {lesson.content}{" "}
-                      {isDone && (
-                        <span
-                          style={{
-                            marginLeft: "0.4rem",
-                            padding: "0.1rem 0.45rem",
-                            borderRadius: 6,
-                            fontSize: "0.85em",
-                            backgroundColor: "#ebfbee",
-                            color: "#2b8a3e",
-                          }}
-                        >
-                          Selesai
-                        </span>
-                      )}
-                      {user && (
-                        <button
-                          onClick={() => handleComplete(lesson.id)}
-                          disabled={busyAction !== null}
-                          style={{ marginLeft: "0.5rem" }}
-                        >
-                          {isSaving ? "Menyimpan..." : isDone ? "Ulangi (Score 100)" : "Selesaikan"}
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))
-        )}
-      </section>
+      <CourseList
+        courses={courses}
+        lessonsByCourse={lessonsByCourse}
+        completedIds={completedIds}
+        canComplete={Boolean(user)}
+        busyAction={busyAction}
+        onCompleteLesson={handleComplete}
+      />
 
-      <section style={{ padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}>
-        <h2 style={{ marginTop: 0 }}>Leaderboard</h2>
-        {leaderboard.length === 0 ? (
-          <p style={{ marginBottom: 0 }}>Belum ada data leaderboard.</p>
-        ) : (
-          <ol style={{ marginBottom: 0 }}>
-            {leaderboard.map((entry) => (
-              <li key={entry.user_id} style={{ marginBottom: "0.35rem" }}>
-                <strong>{entry.display_name}</strong> — {entry.total_xp} XP ({entry.completed_lessons} lesson)
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+      <LeaderboardCard entries={leaderboard} />
     </main>
   );
 }
