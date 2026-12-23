@@ -1,4 +1,5 @@
-﻿import type { AuthUser, ProgressSummary } from "../lib/api";
+﻿import { useState } from "react";
+import type { AuthUser, ProgressSummary } from "../lib/api";
 
 interface AuthCardProps {
   booting: boolean;
@@ -10,6 +11,7 @@ interface AuthCardProps {
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onLogin: (e: React.FormEvent) => void;
+  onRegister?: (e: React.FormEvent, displayName: string) => void;
   onLogout: () => void;
 }
 
@@ -23,17 +25,70 @@ export function AuthCard({
   onEmailChange,
   onPasswordChange,
   onLogin,
+  onRegister,
   onLogout,
 }: AuthCardProps) {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [registerName, setRegisterName] = useState("");
+
   if (booting) {
     return <p className="ybi-muted">Memeriksa sesi...</p>;
   }
 
   if (!user) {
+    const isRegister = mode === "register" && Boolean(onRegister);
+
+    const handleSubmit = (e: React.FormEvent) => {
+      if (isRegister && onRegister) {
+        onRegister(e, registerName);
+      } else {
+        onLogin(e);
+      }
+    };
+
     return (
       <div>
-        <h2 className="ybi-card-title">Masuk ke Akun</h2>
-        <form onSubmit={onLogin} className="ybi-form-stack" autoComplete="on">
+        {onRegister && (
+          <div className="ybi-row" style={{ marginBottom: "1rem" }}>
+            <button
+              type="button"
+              className={`ybi-btn ${!isRegister ? "ybi-btn-primary" : "ybi-btn-secondary"}`}
+              style={{ flex: 1 }}
+              onClick={() => setMode("login")}
+              disabled={busyAction !== null}
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              className={`ybi-btn ${isRegister ? "ybi-btn-primary" : "ybi-btn-secondary"}`}
+              style={{ flex: 1 }}
+              onClick={() => setMode("register")}
+              disabled={busyAction !== null}
+            >
+              Daftar
+            </button>
+          </div>
+        )}
+
+        <h2 className="ybi-card-title">
+          {isRegister ? "Buat Akun Baru" : "Masuk ke Akun"}
+        </h2>
+
+        <form onSubmit={handleSubmit} className="ybi-form-stack" autoComplete="on">
+          {isRegister && (
+            <input
+              className="ybi-input"
+              name="display_name"
+              type="text"
+              autoComplete="name"
+              value={registerName}
+              onChange={(e) => setRegisterName(e.target.value)}
+              placeholder="Nama Tampilan"
+              disabled={busyAction !== null}
+              required
+            />
+          )}
           <input
             className="ybi-input"
             name="email"
@@ -49,10 +104,11 @@ export function AuthCard({
             className="ybi-input"
             name="password"
             type="password"
-            autoComplete="current-password"
+            autoComplete={isRegister ? "new-password" : "current-password"}
             value={password}
             onChange={(e) => onPasswordChange(e.target.value)}
             placeholder="Password"
+            minLength={isRegister ? 8 : undefined}
             disabled={busyAction !== null}
             required
           />
@@ -61,7 +117,13 @@ export function AuthCard({
             type="submit"
             disabled={busyAction !== null}
           >
-            {busyAction === "login" ? "Masuk..." : "Login"}
+            {busyAction === "register"
+              ? "Mendaftar..."
+              : busyAction === "login"
+                ? "Masuk..."
+                : isRegister
+                  ? "Daftar & Masuk"
+                  : "Login"}
           </button>
         </form>
       </div>

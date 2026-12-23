@@ -167,6 +167,24 @@ function App() {
     };
   }, []);
 
+  const handleRegister = async (e: React.FormEvent, name: string) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    setBusyAction("register");
+    try {
+      const res = await api.register(email, password, name.trim());
+      setUser(res.user);
+      setActiveTab("learn");
+      showNotice("Akun berhasil dibuat!");
+      await Promise.all([loadUserData(), loadPublicData()]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Registrasi gagal.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -352,6 +370,7 @@ function App() {
               onEmailChange={setEmail}
               onPasswordChange={setPassword}
               onLogin={handleLogin}
+              onRegister={handleRegister}
               onLogout={handleLogout}
             />
           </section>
@@ -520,6 +539,7 @@ function App() {
                   onEmailChange={setEmail}
                   onPasswordChange={setPassword}
                   onLogin={handleLogin}
+              onRegister={handleRegister}
                   onLogout={handleLogout}
                 />
                 <ProfileForm
@@ -540,4 +560,5 @@ function App() {
 }
 
 export default App;
+
 

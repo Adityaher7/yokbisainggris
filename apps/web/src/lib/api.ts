@@ -145,6 +145,18 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   getHealth: () => request<HealthResponse>("/health"),
+  register: async (email: string, password: string, displayName: string) => {
+    const data = await request<LoginResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        password,
+        display_name: displayName,
+      }),
+    });
+    setCsrfToken(data.csrf_token);
+    return data;
+  },
   login: async (email: string, password: string) => {
     const data = await request<LoginResponse>("/auth/login", {
       method: "POST",
@@ -195,3 +207,4 @@ export const api = {
       method: "POST",
     }),
 };
+
