@@ -82,6 +82,42 @@ export interface LeaderboardEntry {
   completed_lessons: number;
 }
 
+export interface Invitation {
+  id: string;
+  intended_email: string | null;
+  role_ceiling: string;
+  expires_at: string;
+  max_uses: number;
+  use_count: number;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface CreateInvitationPayload {
+  intended_email?: string | null;
+  role_ceiling?: string;
+  expires_in_hours?: number;
+  max_uses?: number;
+}
+
+export interface CreateInvitationResponse {
+  invitation: Invitation;
+  token: string;
+}
+
+export interface ValidateInvitationResponse {
+  valid: boolean;
+  role_ceiling: string | null;
+  expires_at: string | null;
+  remaining_uses: number | null;
+}
+
+export interface RedeemInvitationResponse {
+  invitation_id: string;
+  user_id: string;
+  redeemed_at: string;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (!headers.has("Accept")) headers.set("Accept", "application/json");
@@ -138,4 +174,24 @@ export const api = {
     }),
   getProgressSummary: () => request<ProgressSummary>("/learning/progress/summary"),
   getLeaderboard: () => request<LeaderboardEntry[]>("/learning/leaderboard"),
+  getInvitations: () => request<Invitation[]>("/invitations"),
+  createInvitation: (payload: CreateInvitationPayload) =>
+    request<CreateInvitationResponse>("/invitations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  validateInvitation: (token: string, email?: string) =>
+    request<ValidateInvitationResponse>("/invitations/validate", {
+      method: "POST",
+      body: JSON.stringify({ token, email: email || null }),
+    }),
+  redeemInvitation: (token: string) =>
+    request<RedeemInvitationResponse>("/invitations/redeem", {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    }),
+  revokeInvitation: (invitationId: string) =>
+    request<Invitation>(`/invitations/${invitationId}/revoke`, {
+      method: "POST",
+    }),
 };
