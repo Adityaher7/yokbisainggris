@@ -33,10 +33,12 @@ export function AuthCard({
     return (
       <div>
         <h2 className="ybi-card-title">Masuk ke Akun</h2>
-        <form onSubmit={onLogin} className="ybi-form-stack">
+        <form onSubmit={onLogin} className="ybi-form-stack" autoComplete="on">
           <input
             className="ybi-input"
+            name="email"
             type="email"
+            autoComplete="username"
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}
             placeholder="Email"
@@ -45,7 +47,9 @@ export function AuthCard({
           />
           <input
             className="ybi-input"
+            name="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => onPasswordChange(e.target.value)}
             placeholder="Password"

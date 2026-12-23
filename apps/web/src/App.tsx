@@ -45,8 +45,8 @@ function App() {
   const [lessonSession, setLessonSession] = useState<ActiveLessonSession | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [booting, setBooting] = useState(true);
-  const [email, setEmail] = useState("user1234@gmail.com");
-  const [password, setPassword] = useState("user1234");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [leaderboardOptIn, setLeaderboardOptIn] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -540,3 +540,4 @@ function App() {
 }
 
 export default App;
+
