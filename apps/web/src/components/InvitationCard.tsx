@@ -30,6 +30,7 @@ export function InvitationCard({
   const [maxUses, setMaxUses] = useState(1);
   const [expiresInHours, setExpiresInHours] = useState(72);
   const [tokenInput, setTokenInput] = useState("");
+  const [now] = useState(() => Date.now());
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -171,7 +172,7 @@ export function InvitationCard({
           <ul style={{ paddingLeft: "1.25rem", marginBottom: 0 }}>
             {invitations.map((inv) => {
               const isRevoked = inv.revoked_at !== null;
-              const isExpired = new Date(inv.expires_at).getTime() <= Date.now();
+              const isExpired = new Date(inv.expires_at).getTime() <= now;
               const isExhausted = inv.use_count >= inv.max_uses;
               const statusLabel = isRevoked
                 ? "Dicabut"
@@ -205,3 +206,4 @@ export function InvitationCard({
     </section>
   );
 }
+
