@@ -91,17 +91,49 @@ function App() {
   };
 
   useEffect(() => {
-    void loadPublicData();
-    api
-      .getMe()
-      .then((me) => {
+    let active = true;
+
+    async function bootstrap() {
+      try {
+        const [c, lb] = await Promise.all([api.getCourses(), api.getLeaderboard()]);
+        if (!active) return;
+        setCourses(c);
+        setLeaderboard(lb);
+        const lessonEntries = await Promise.all(
+          c.map(async (course) => [course.id, await api.getLessons(course.id)] as const)
+        );
+        if (!active) return;
+        setLessonsByCourse(Object.fromEntries(lessonEntries));
+      } catch (err) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : "Gagal memuat data.");
+      }
+
+      try {
+        const me = await api.getMe();
+        if (!active) return;
         setUser(me);
-        return loadUserData();
-      })
-      .catch(() => setUser(null))
-      .finally(() => setBooting(false));
+        const [prog, prof] = await Promise.all([
+          api.getProgressSummary(),
+          api.getProfile(),
+        ]);
+        if (!active) return;
+        setProgress(prog);
+        setDisplayName(prof.display_name ?? "");
+        setLeaderboardOptIn(prof.leaderboard_opt_in);
+      } catch {
+        if (!active) return;
+        setUser(null);
+        setProgress(null);
+      } finally {
+        if (active) setBooting(false);
+      }
+    }
+
+    void bootstrap();
 
     return () => {
+      active = false;
       if (noticeTimerRef.current !== null) {
         window.clearTimeout(noticeTimerRef.current);
       }
