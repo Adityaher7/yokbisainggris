@@ -50,130 +50,118 @@ export function InvitationCard({
   };
 
   return (
-    <section style={{ marginBottom: "2rem", padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}>
-      <h2 style={{ marginTop: 0 }}>Invitations</h2>
+    <section className="ybi-card">
+      <h2 className="ybi-card-title">
+        <span>Invitations</span>
+        <span className="ybi-badge purple">{invitations.length} Total</span>
+      </h2>
 
-      <form
-        onSubmit={handleCreateSubmit}
-        style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center", marginBottom: "1rem" }}
-      >
+      <form onSubmit={handleCreateSubmit} className="ybi-row" style={{ marginBottom: "1rem" }}>
         <input
+          className="ybi-input grow"
           type="email"
           value={intendedEmail}
           onChange={(e) => setIntendedEmail(e.target.value)}
           placeholder="Email tujuan (opsional)"
           disabled={busyAction !== null}
         />
-        <label style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-          Max uses:
+        <label className="ybi-row" style={{ gap: "0.35rem", fontSize: "0.88rem", fontWeight: 600 }}>
+          Max:
           <input
+            className="ybi-input sm"
             type="number"
             min={1}
             max={100}
             value={maxUses}
             onChange={(e) => setMaxUses(Number(e.target.value) || 1)}
             disabled={busyAction !== null}
-            style={{ width: 64 }}
           />
         </label>
-        <label style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-          Berlaku (jam):
+        <label className="ybi-row" style={{ gap: "0.35rem", fontSize: "0.88rem", fontWeight: 600 }}>
+          Jam:
           <input
+            className="ybi-input sm"
             type="number"
             min={1}
             max={720}
             value={expiresInHours}
             onChange={(e) => setExpiresInHours(Number(e.target.value) || 72)}
             disabled={busyAction !== null}
-            style={{ width: 72 }}
           />
         </label>
-        <button type="submit" disabled={busyAction !== null}>
+        <button className="ybi-btn ybi-btn-primary" type="submit" disabled={busyAction !== null}>
           {busyAction === "invite:create" ? "Membuat..." : "Buat Undangan"}
         </button>
       </form>
 
       {latestToken && (
-        <div
-          style={{
-            marginBottom: "1rem",
-            padding: "0.75rem 1rem",
-            border: "1px solid #51cf66",
-            borderRadius: 8,
-            backgroundColor: "#ebfbee",
-            color: "#2b8a3e",
-          }}
-        >
-          <p style={{ margin: "0 0 0.4rem" }}>
-            <strong>Token baru (hanya tampil sekali):</strong>
+        <div className="ybi-token-box">
+          <p style={{ margin: "0 0 0.45rem", fontWeight: 700, fontSize: "0.9rem" }}>
+            Token baru (hanya tampil sekali):
           </p>
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-            <code style={{ wordBreak: "break-all" }}>{latestToken}</code>
-            <button type="button" onClick={handleCopyToken}>
+          <div className="ybi-row">
+            <code className="ybi-token-code">{latestToken}</code>
+            <button className="ybi-btn ybi-btn-secondary" type="button" onClick={handleCopyToken}>
               Salin Token
             </button>
           </div>
         </div>
       )}
 
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          flexWrap: "wrap",
-          alignItems: "center",
-          marginBottom: "1rem",
-          paddingTop: "1rem",
-          borderTop: "1px solid #444",
-        }}
-      >
-        <input
-          type="text"
-          value={tokenInput}
-          onChange={(e) => setTokenInput(e.target.value)}
-          placeholder="Masukkan token undangan"
-          disabled={busyAction !== null}
-          style={{ minWidth: 260 }}
-        />
-        <button
-          type="button"
-          disabled={busyAction !== null || tokenInput.trim().length < 10}
-          onClick={() => void onValidate(tokenInput.trim())}
-        >
-          {busyAction === "invite:validate" ? "Mengecek..." : "Cek Token"}
-        </button>
-        <button
-          type="button"
-          disabled={busyAction !== null || tokenInput.trim().length < 10}
-          onClick={() => void onRedeem(tokenInput.trim())}
-        >
-          {busyAction === "invite:redeem" ? "Mengklaim..." : "Redeem"}
-        </button>
+      <div className="ybi-divider">
+        <div className="ybi-row">
+          <input
+            className="ybi-input grow"
+            type="text"
+            value={tokenInput}
+            onChange={(e) => setTokenInput(e.target.value)}
+            placeholder="Tempel token undangan di sini"
+            disabled={busyAction !== null}
+          />
+          <button
+            className="ybi-btn ybi-btn-secondary"
+            type="button"
+            disabled={busyAction !== null || tokenInput.trim().length < 10}
+            onClick={() => void onValidate(tokenInput.trim())}
+          >
+            {busyAction === "invite:validate" ? "Mengecek..." : "Cek Token"}
+          </button>
+          <button
+            className="ybi-btn ybi-btn-success"
+            type="button"
+            disabled={busyAction !== null || tokenInput.trim().length < 10}
+            onClick={() => void onRedeem(tokenInput.trim())}
+          >
+            {busyAction === "invite:redeem" ? "Mengklaim..." : "Redeem"}
+          </button>
+        </div>
+
+        {validationResult && (
+          <p style={{ margin: "0.75rem 0 0", fontSize: "0.9rem" }}>
+            Status token:{" "}
+            <span className={`ybi-badge ${validationResult.valid ? "green" : "red"}`}>
+              {validationResult.valid ? "Valid" : "Tidak valid"}
+            </span>
+            {validationResult.valid && (
+              <span className="ybi-muted" style={{ marginLeft: "0.5rem" }}>
+                role {validationResult.role_ceiling} · sisa pakai {validationResult.remaining_uses}
+              </span>
+            )}
+          </p>
+        )}
       </div>
 
-      {validationResult && (
-        <p style={{ marginTop: 0, marginBottom: "1rem" }}>
-          Status token:{" "}
-          <strong>{validationResult.valid ? "Valid" : "Tidak valid / kedaluwarsa"}</strong>
-          {validationResult.valid && (
-            <>
-              {" "}
-              (role: {validationResult.role_ceiling}, sisa pakai: {validationResult.remaining_uses})
-            </>
-          )}
-        </p>
-      )}
-
-      <div style={{ paddingTop: "1rem", borderTop: "1px solid #444" }}>
-        <h3 style={{ marginTop: 0, marginBottom: "0.5rem" }}>Undangan Saya</h3>
+      <div className="ybi-divider">
+        <h3 style={{ margin: "0 0 0.75rem", fontSize: "1rem", fontWeight: 800 }}>Undangan Saya</h3>
         {invitations.length === 0 ? (
-          <p style={{ margin: 0 }}>Belum ada undangan yang dibuat.</p>
+          <p className="ybi-muted">Belum ada undangan yang dibuat.</p>
         ) : (
-          <ul style={{ paddingLeft: "1.25rem", marginBottom: 0 }}>
+          <ul className="ybi-invite-list">
             {invitations.map((inv) => {
               const isRevoked = inv.revoked_at !== null;
               const isExpired = new Date(inv.expires_at).getTime() <= now;
               const isExhausted = inv.use_count >= inv.max_uses;
+              const isActive = !isRevoked && !isExpired && !isExhausted;
               const statusLabel = isRevoked
                 ? "Dicabut"
                 : isExpired
@@ -181,18 +169,25 @@ export function InvitationCard({
                   : isExhausted
                     ? "Habis"
                     : "Aktif";
+              const badgeTone = isActive ? "green" : isRevoked ? "red" : "muted";
 
               return (
-                <li key={inv.id} style={{ marginBottom: "0.5rem" }}>
-                  <strong>{inv.intended_email ?? "Umum (siapa saja)"}</strong> ·{" "}
-                  <span>{statusLabel}</span> · dipakai {inv.use_count}/{inv.max_uses} · role{" "}
-                  <code>{inv.role_ceiling}</code>
-                  {!isRevoked && (
+                <li key={inv.id} className="ybi-invite-item">
+                  <div>
+                    <div className="ybi-row" style={{ gap: "0.45rem" }}>
+                      <strong>{inv.intended_email ?? "Umum (siapa saja)"}</strong>
+                      <span className={`ybi-badge ${badgeTone}`}>{statusLabel}</span>
+                    </div>
+                    <p className="ybi-muted" style={{ fontSize: "0.84rem", marginTop: "0.2rem" }}>
+                      Dipakai {inv.use_count}/{inv.max_uses} · role <code>{inv.role_ceiling}</code>
+                    </p>
+                  </div>
+                  {isActive && (
                     <button
+                      className="ybi-btn ybi-btn-danger"
                       type="button"
                       disabled={busyAction !== null}
                       onClick={() => void onRevoke(inv.id)}
-                      style={{ marginLeft: "0.5rem" }}
                     >
                       {busyAction === `invite:revoke:${inv.id}` ? "Mencabut..." : "Revoke"}
                     </button>
@@ -206,4 +201,3 @@ export function InvitationCard({
     </section>
   );
 }
-

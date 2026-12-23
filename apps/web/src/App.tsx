@@ -300,93 +300,89 @@ function App() {
   };
 
   return (
-    <main style={{ maxWidth: 840, margin: "0 auto", padding: "2rem", textAlign: "left" }}>
-      <header style={{ marginBottom: "1.5rem" }}>
-        <h1 style={{ marginBottom: "0.25rem" }}>yokbisainggris</h1>
-        <p style={{ margin: 0, opacity: 0.8 }}>
-          Dashboard pembelajaran terintegrasi dengan sesi cookie &amp; proteksi CSRF.
-        </p>
+    <main className="ybi-shell">
+      <header className="ybi-header">
+        <div className="ybi-brand">
+          <div className="ybi-logo">YBI</div>
+          <div>
+            <h1 className="ybi-title">yokbisainggris</h1>
+            <p className="ybi-subtitle">Belajar bahasa Inggris seru, terarah, dan terukur.</p>
+          </div>
+        </div>
+        {progress && (
+          <div className="ybi-stats">
+            <span className="ybi-stat-pill xp">{progress.total_xp} XP</span>
+            <span className="ybi-stat-pill">{progress.completed_lessons} Lesson</span>
+          </div>
+        )}
       </header>
 
       {error && (
-        <div
-          role="alert"
-          style={{
-            marginBottom: "1rem",
-            padding: "0.75rem 1rem",
-            border: "1px solid #ff6b6b",
-            borderRadius: 8,
-            color: "#ff6b6b",
-          }}
-        >
+        <div role="alert" className="ybi-banner error">
           <strong>Error:</strong> {error}
         </div>
       )}
 
       {notice && (
-        <div
-          role="status"
-          style={{
-            marginBottom: "1rem",
-            padding: "0.75rem 1rem",
-            border: "1px solid #51cf66",
-            borderRadius: 8,
-            color: "#2b8a3e",
-            backgroundColor: "#ebfbee",
-          }}
-        >
+        <div role="status" className="ybi-banner notice">
           {notice}
         </div>
       )}
 
-      <section style={{ marginBottom: "2rem", padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}>
-        <AuthCard
-          booting={booting}
-          user={user}
-          progress={progress}
-          email={email}
-          password={password}
-          busyAction={busyAction}
-          onEmailChange={setEmail}
-          onPasswordChange={setPassword}
-          onLogin={handleLogin}
-          onLogout={handleLogout}
-        />
-        {!booting && user && (
-          <ProfileForm
-            displayName={displayName}
-            leaderboardOptIn={leaderboardOptIn}
+      <div className="ybi-grid">
+        <div className="ybi-col">
+          <CourseList
+            courses={courses}
+            lessonsByCourse={lessonsByCourse}
+            completedIds={completedIds}
+            canComplete={Boolean(user)}
             busyAction={busyAction}
-            onDisplayNameChange={setDisplayName}
-            onLeaderboardOptInChange={setLeaderboardOptIn}
-            onSubmit={handleSaveProfile}
+            onCompleteLesson={handleComplete}
           />
-        )}
-      </section>
 
-      {!booting && user && (
-        <InvitationCard
-          invitations={invitations}
-          latestToken={latestInviteToken}
-          validationResult={inviteValidation}
-          busyAction={busyAction}
-          onCreate={handleCreateInvitation}
-          onValidate={handleValidateInvitation}
-          onRedeem={handleRedeemInvitation}
-          onRevoke={handleRevokeInvitation}
-        />
-      )}
+          {!booting && user && (
+            <InvitationCard
+              invitations={invitations}
+              latestToken={latestInviteToken}
+              validationResult={inviteValidation}
+              busyAction={busyAction}
+              onCreate={handleCreateInvitation}
+              onValidate={handleValidateInvitation}
+              onRedeem={handleRedeemInvitation}
+              onRevoke={handleRevokeInvitation}
+            />
+          )}
+        </div>
 
-      <CourseList
-        courses={courses}
-        lessonsByCourse={lessonsByCourse}
-        completedIds={completedIds}
-        canComplete={Boolean(user)}
-        busyAction={busyAction}
-        onCompleteLesson={handleComplete}
-      />
+        <aside className="ybi-col">
+          <section className="ybi-card">
+            <AuthCard
+              booting={booting}
+              user={user}
+              progress={progress}
+              email={email}
+              password={password}
+              busyAction={busyAction}
+              onEmailChange={setEmail}
+              onPasswordChange={setPassword}
+              onLogin={handleLogin}
+              onLogout={handleLogout}
+            />
+            {!booting && user && (
+              <ProfileForm
+                displayName={displayName}
+                leaderboardOptIn={leaderboardOptIn}
+                busyAction={busyAction}
+                onDisplayNameChange={setDisplayName}
+                onLeaderboardOptInChange={setLeaderboardOptIn}
+                onSubmit={handleSaveProfile}
+              />
+            )}
+          </section>
 
-      <LeaderboardCard entries={leaderboard} />
+          <LeaderboardCard entries={leaderboard} />
+        </aside>
+      </div>
     </main>
   );
 }

@@ -18,48 +18,45 @@ export function CourseList({
   onCompleteLesson,
 }: CourseListProps) {
   return (
-    <section style={{ marginBottom: "2rem" }}>
-      <h2>Courses &amp; Lessons</h2>
+    <section>
+      <h2 className="ybi-card-title" style={{ paddingLeft: "0.25rem" }}>
+        <span>Courses &amp; Lessons</span>
+        <span className="ybi-badge purple">{courses.length} Course</span>
+      </h2>
       {courses.length === 0 ? (
-        <p>Memuat courses...</p>
+        <div className="ybi-card">
+          <p className="ybi-muted">Memuat courses...</p>
+        </div>
       ) : (
         courses.map((course) => (
-          <div
-            key={course.id}
-            style={{ marginBottom: "1rem", padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}
-          >
-            <h3 style={{ marginTop: 0 }}>
-              {course.title} <small>({course.level})</small>
-            </h3>
-            <p>{course.description}</p>
-            <ul style={{ paddingLeft: "1.25rem", marginBottom: 0 }}>
+          <div key={course.id} className="ybi-course-card">
+            <div className="ybi-row-between">
+              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>{course.title}</h3>
+              <span className="ybi-badge purple">Level {course.level}</span>
+            </div>
+            {course.description && <p className="ybi-course-desc">{course.description}</p>}
+            <ul className="ybi-lesson-list">
               {(lessonsByCourse[course.id] ?? []).map((lesson) => {
                 const isDone = completedIds.includes(lesson.id);
                 const isSaving = busyAction === `lesson:${lesson.id}`;
                 return (
-                  <li key={lesson.id} style={{ marginBottom: "0.65rem" }}>
-                    <strong>{lesson.title}</strong> ({lesson.xp_reward} XP) — {lesson.content}{" "}
-                    {isDone && (
-                      <span
-                        style={{
-                          marginLeft: "0.4rem",
-                          padding: "0.1rem 0.45rem",
-                          borderRadius: 6,
-                          fontSize: "0.85em",
-                          backgroundColor: "#ebfbee",
-                          color: "#2b8a3e",
-                        }}
-                      >
-                        Selesai
-                      </span>
-                    )}
+                  <li key={lesson.id} className={`ybi-lesson-item${isDone ? " done" : ""}`}>
+                    <div className="ybi-lesson-meta">
+                      <div className="ybi-lesson-head">
+                        <strong>{lesson.title}</strong>
+                        <span className="ybi-badge gold">+{lesson.xp_reward} XP</span>
+                        {isDone && <span className="ybi-badge green">Selesai</span>}
+                      </div>
+                      <p className="ybi-lesson-content">{lesson.content}</p>
+                    </div>
                     {canComplete && (
                       <button
+                        type="button"
+                        className={`ybi-btn ${isDone ? "ybi-btn-secondary" : "ybi-btn-primary"}`}
                         onClick={() => onCompleteLesson(lesson.id)}
                         disabled={busyAction !== null}
-                        style={{ marginLeft: "0.5rem" }}
                       >
-                        {isSaving ? "Menyimpan..." : isDone ? "Ulangi (Score 100)" : "Selesaikan"}
+                        {isSaving ? "Menyimpan..." : isDone ? "Ulangi" : "Selesaikan"}
                       </button>
                     )}
                   </li>

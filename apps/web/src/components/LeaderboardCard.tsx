@@ -6,15 +6,27 @@ interface LeaderboardCardProps {
 
 export function LeaderboardCard({ entries }: LeaderboardCardProps) {
   return (
-    <section style={{ padding: "1.25rem", border: "1px solid #444", borderRadius: 10 }}>
-      <h2 style={{ marginTop: 0 }}>Leaderboard</h2>
+    <section className="ybi-card">
+      <h2 className="ybi-card-title">
+        <span>Leaderboard</span>
+        <span className="ybi-badge gold">Top Learners</span>
+      </h2>
       {entries.length === 0 ? (
-        <p style={{ marginBottom: 0 }}>Belum ada data leaderboard.</p>
+        <p className="ybi-muted">Belum ada data leaderboard.</p>
       ) : (
-        <ol style={{ marginBottom: 0 }}>
-          {entries.map((entry) => (
-            <li key={entry.user_id} style={{ marginBottom: "0.35rem" }}>
-              <strong>{entry.display_name}</strong> — {entry.total_xp} XP ({entry.completed_lessons} lesson)
+        <ol className="ybi-lb-list">
+          {entries.map((entry, idx) => (
+            <li key={entry.user_id} className="ybi-lb-item">
+              <div className="ybi-lb-left">
+                <span className={`ybi-rank${idx === 0 ? " top1" : ""}`}>#{idx + 1}</span>
+                <div>
+                  <div style={{ fontWeight: 700 }}>{entry.display_name}</div>
+                  <div className="ybi-muted" style={{ fontSize: "0.8rem" }}>
+                    {entry.completed_lessons} lesson selesai
+                  </div>
+                </div>
+              </div>
+              <span className="ybi-badge gold">{entry.total_xp} XP</span>
             </li>
           ))}
         </ol>
