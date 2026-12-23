@@ -14,6 +14,25 @@ coverage/
 !.env.example
 !.env.*.example
 
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.jks
+*.keystore
+
+# Credential JSON
+*credentials*.json
+
+# SQL dumps and database backups
+*.sql
+*.dump
+*.bak
+dumps/
+backups/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -37,7 +56,6 @@ pnpm-debug.log*
 # IDE
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
 .idea/
 
 # Operating system
