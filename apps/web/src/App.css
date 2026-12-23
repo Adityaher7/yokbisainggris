@@ -1,5 +1,5 @@
 ﻿.ybi-shell {
-  max-width: 1080px;
+  max-width: 880px;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 3rem;
 }
@@ -10,12 +10,12 @@
   align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.1rem;
   padding: 1.1rem 1.4rem;
-  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
   color: #ffffff;
   border-radius: 20px;
-  box-shadow: 0 6px 0 #4c1d95;
+  box-shadow: 0 6px 0 #0369a1;
 }
 
 .ybi-brand {
@@ -28,8 +28,8 @@
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.4);
   display: grid;
   place-items: center;
   font-weight: 800;
@@ -47,7 +47,7 @@
 .ybi-subtitle {
   margin: 0.1rem 0 0;
   font-size: 0.88rem;
-  opacity: 0.9;
+  opacity: 0.94;
 }
 
 .ybi-stats {
@@ -59,8 +59,8 @@
 .ybi-stat-pill {
   padding: 0.45rem 0.9rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.2);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -69,6 +69,41 @@
   background: #fef3c7;
   color: #92400e;
   border-color: #fde68a;
+}
+
+.ybi-nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+  padding: 0.45rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+
+.ybi-nav-btn {
+  flex: 1 1 110px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ybi-nav-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.ybi-nav-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--primary-dark);
 }
 
 .ybi-banner {
@@ -91,24 +126,11 @@
   color: var(--green-text);
 }
 
-.ybi-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-.ybi-col {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
 .ybi-card {
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 20px;
-  padding: 1.35rem;
+  padding: 1.4rem;
   box-shadow: 0 4px 0 var(--border);
 }
 
@@ -156,7 +178,7 @@
 }
 
 .ybi-input:focus {
-  border-color: var(--purple);
+  border-color: var(--primary);
   background: #ffffff;
 }
 
@@ -181,7 +203,7 @@
 .ybi-checkbox input {
   width: 17px;
   height: 17px;
-  accent-color: var(--purple);
+  accent-color: var(--primary);
 }
 
 .ybi-btn {
@@ -208,24 +230,24 @@
 }
 
 .ybi-btn-primary {
-  background: var(--purple);
+  background: var(--primary);
   color: #ffffff;
-  box-shadow: 0 4px 0 var(--purple-dark);
+  box-shadow: 0 4px 0 var(--primary-dark);
 }
 
 .ybi-btn-primary:hover:not(:disabled) {
-  background: var(--purple-hover);
+  background: var(--primary-hover);
 }
 
 .ybi-btn-secondary {
-  background: var(--purple-soft);
-  color: var(--purple-dark);
-  border-color: #d8b4fe;
-  box-shadow: 0 3px 0 #d8b4fe;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 0 var(--border-strong);
 }
 
 .ybi-btn-secondary:hover:not(:disabled) {
-  background: #e2d9fe;
+  background: #bae6fd;
 }
 
 .ybi-btn-success {
@@ -255,9 +277,10 @@
   letter-spacing: 0.02em;
 }
 
-.ybi-badge.purple {
-  background: var(--purple-soft);
-  color: var(--purple-dark);
+.ybi-badge.purple,
+.ybi-badge.blue {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
 }
 
 .ybi-badge.gold {
@@ -276,7 +299,7 @@
 }
 
 .ybi-badge.muted {
-  background: #f1eff7;
+  background: #f1f5f9;
   color: var(--text-muted);
 }
 
@@ -294,7 +317,7 @@
 }
 
 .ybi-course-desc {
-  margin: 0.25rem 0 1rem;
+  margin: 0.35rem 0 1rem;
   color: var(--text-muted);
   font-size: 0.94rem;
 }
@@ -316,13 +339,13 @@
   flex-wrap: wrap;
   padding: 0.95rem 1.05rem;
   border-radius: 16px;
-  background: var(--surface-soft);
+  background: var(--bg);
   border: 2px solid var(--border);
 }
 
 .ybi-lesson-item.done {
-  background: #f3fdf8;
-  border-color: #a7f3d0;
+  background: #f0fdf4;
+  border-color: #86efac;
 }
 
 .ybi-lesson-meta {
@@ -343,13 +366,37 @@
   color: var(--text-muted);
 }
 
+.ybi-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.ybi-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.ybi-lesson-stage {
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  margin: 1.25rem 0;
+}
+
 .ybi-token-box {
   margin-bottom: 1rem;
   padding: 0.9rem 1rem;
   border-radius: 14px;
-  background: var(--purple-soft);
-  border: 2px solid #c4b5fd;
-  color: var(--purple-dark);
+  background: var(--primary-soft);
+  border: 2px solid var(--border-strong);
+  color: var(--primary-dark);
 }
 
 .ybi-token-code {
@@ -416,8 +463,8 @@
   place-items: center;
   font-weight: 800;
   font-size: 0.85rem;
-  background: var(--purple-soft);
-  color: var(--purple-dark);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
 }
 
 .ybi-rank.top1 {
@@ -429,10 +476,4 @@
   color: var(--text-muted);
   font-size: 0.9rem;
   margin: 0;
-}
-
-@media (max-width: 820px) {
-  .ybi-grid {
-    grid-template-columns: 1fr;
-  }
 }

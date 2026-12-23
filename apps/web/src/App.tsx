@@ -3,6 +3,7 @@ import { AuthCard } from "./components/AuthCard";
 import { CourseList } from "./components/CourseList";
 import { InvitationCard } from "./components/InvitationCard";
 import { LeaderboardCard } from "./components/LeaderboardCard";
+import { LessonPlayer } from "./components/LessonPlayer";
 import { ProfileForm } from "./components/ProfileForm";
 import {
   api,
@@ -19,6 +20,13 @@ import "./App.css";
 
 const COMPLETED_LESSONS_KEY = "ybi_completed_lessons";
 
+type ActiveTab = "learn" | "leaderboard" | "invitations" | "profile";
+
+interface ActiveLessonSession {
+  courseId: string;
+  lessonIndex: number;
+}
+
 function readCompletedLessons(): string[] {
   if (typeof window === "undefined") return [];
   try {
@@ -33,6 +41,8 @@ function readCompletedLessons(): string[] {
 }
 
 function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("learn");
+  const [lessonSession, setLessonSession] = useState<ActiveLessonSession | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [booting, setBooting] = useState(true);
   const [email, setEmail] = useState("user1234@gmail.com");
@@ -184,6 +194,7 @@ function App() {
         window.sessionStorage.removeItem(COMPLETED_LESSONS_KEY);
       }
       setCompletedIds([]);
+      setLessonSession(null);
     } finally {
       setUser(null);
       setProgress(null);
@@ -220,15 +231,18 @@ function App() {
     }
   };
 
-  const handleComplete = async (lessonId: string) => {
+  const handleCompleteAndNext = async (lessonId: string) => {
     setError(null);
     setNotice(null);
     setBusyAction(`lesson:${lessonId}`);
     try {
       await api.completeLesson(lessonId, 100);
       markLessonCompleted(lessonId);
-      showNotice("Lesson selesai! Score: 100");
+      showNotice("Lesson selesai! +XP ditambahkan.");
       await Promise.all([loadUserData(), loadPublicData()]);
+      setLessonSession((prev) =>
+        prev ? { ...prev, lessonIndex: prev.lessonIndex + 1 } : null
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyelesaikan lesson.");
     } finally {
@@ -299,6 +313,10 @@ function App() {
     }
   };
 
+  const activeCourse = lessonSession
+    ? courses.find((c) => c.id === lessonSession.courseId) ?? null
+    : null;
+
   return (
     <main className="ybi-shell">
       <header className="ybi-header">
@@ -317,6 +335,41 @@ function App() {
         )}
       </header>
 
+      {!lessonSession && (
+        <nav className="ybi-nav" aria-label="Navigasi utama">
+          <button
+            type="button"
+            className={`ybi-nav-btn${activeTab === "learn" ? " active" : ""}`}
+            onClick={() => setActiveTab("learn")}
+          >
+            Belajar
+          </button>
+          <button
+            type="button"
+            className={`ybi-nav-btn${activeTab === "leaderboard" ? " active" : ""}`}
+            onClick={() => setActiveTab("leaderboard")}
+          >
+            Leaderboard
+          </button>
+          {!booting && user && (
+            <button
+              type="button"
+              className={`ybi-nav-btn${activeTab === "invitations" ? " active" : ""}`}
+              onClick={() => setActiveTab("invitations")}
+            >
+              Undangan
+            </button>
+          )}
+          <button
+            type="button"
+            className={`ybi-nav-btn${activeTab === "profile" ? " active" : ""}`}
+            onClick={() => setActiveTab("profile")}
+          >
+            {user ? "Akun" : "Login"}
+          </button>
+        </nav>
+      )}
+
       {error && (
         <div role="alert" className="ybi-banner error">
           <strong>Error:</strong> {error}
@@ -329,18 +382,36 @@ function App() {
         </div>
       )}
 
-      <div className="ybi-grid">
-        <div className="ybi-col">
-          <CourseList
-            courses={courses}
-            lessonsByCourse={lessonsByCourse}
-            completedIds={completedIds}
-            canComplete={Boolean(user)}
-            busyAction={busyAction}
-            onCompleteLesson={handleComplete}
-          />
+      {lessonSession && activeCourse ? (
+        <LessonPlayer
+          course={activeCourse}
+          lessons={lessonsByCourse[activeCourse.id] ?? []}
+          currentIndex={lessonSession.lessonIndex}
+          completedIds={completedIds}
+          canComplete={Boolean(user)}
+          busyAction={busyAction}
+          onBack={() => setLessonSession(null)}
+          onSelectIndex={(idx) =>
+            setLessonSession((prev) => (prev ? { ...prev, lessonIndex: idx } : null))
+          }
+          onCompleteAndNext={handleCompleteAndNext}
+        />
+      ) : (
+        <>
+          {activeTab === "learn" && (
+            <CourseList
+              courses={courses}
+              lessonsByCourse={lessonsByCourse}
+              completedIds={completedIds}
+              onStartLesson={(courseId, lessonIndex) =>
+                setLessonSession({ courseId, lessonIndex })
+              }
+            />
+          )}
 
-          {!booting && user && (
+          {activeTab === "leaderboard" && <LeaderboardCard entries={leaderboard} />}
+
+          {activeTab === "invitations" && !booting && user && (
             <InvitationCard
               invitations={invitations}
               latestToken={latestInviteToken}
@@ -352,37 +423,35 @@ function App() {
               onRevoke={handleRevokeInvitation}
             />
           )}
-        </div>
 
-        <aside className="ybi-col">
-          <section className="ybi-card">
-            <AuthCard
-              booting={booting}
-              user={user}
-              progress={progress}
-              email={email}
-              password={password}
-              busyAction={busyAction}
-              onEmailChange={setEmail}
-              onPasswordChange={setPassword}
-              onLogin={handleLogin}
-              onLogout={handleLogout}
-            />
-            {!booting && user && (
-              <ProfileForm
-                displayName={displayName}
-                leaderboardOptIn={leaderboardOptIn}
+          {activeTab === "profile" && (
+            <section className="ybi-card">
+              <AuthCard
+                booting={booting}
+                user={user}
+                progress={progress}
+                email={email}
+                password={password}
                 busyAction={busyAction}
-                onDisplayNameChange={setDisplayName}
-                onLeaderboardOptInChange={setLeaderboardOptIn}
-                onSubmit={handleSaveProfile}
+                onEmailChange={setEmail}
+                onPasswordChange={setPassword}
+                onLogin={handleLogin}
+                onLogout={handleLogout}
               />
-            )}
-          </section>
-
-          <LeaderboardCard entries={leaderboard} />
-        </aside>
-      </div>
+              {!booting && user && (
+                <ProfileForm
+                  displayName={displayName}
+                  leaderboardOptIn={leaderboardOptIn}
+                  busyAction={busyAction}
+                  onDisplayNameChange={setDisplayName}
+                  onLeaderboardOptInChange={setLeaderboardOptIn}
+                  onSubmit={handleSaveProfile}
+                />
+              )}
+            </section>
+          )}
+        </>
+      )}
     </main>
   );
 }
