@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+
 from yokbisainggris_api.core.config import Settings
 
 

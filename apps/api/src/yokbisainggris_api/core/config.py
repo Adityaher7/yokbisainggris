@@ -1,9 +1,11 @@
+
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 API_ROOT = Path(__file__).resolve().parents[3]
 
@@ -30,6 +32,47 @@ class Settings(BaseSettings):
         ]
     )
 
+    db_host: str = "127.0.0.1"
+    db_port: int = Field(default=5432, ge=1, le=65535)
+    db_name: str = "yokbisainggris"
+
+    db_app_username: str = "yokbisainggris_app"
+    db_app_password: SecretStr | None = None
+
+    db_migrator_username: str = "yokbisainggris_migrator"
+    db_migrator_password: SecretStr | None = None
+
+    def _database_url(
+        self,
+        username: str,
+        password: SecretStr | None,
+    ) -> URL:
+        if password is None or not password.get_secret_value():
+            raise ValueError("Database credentials are not configured.")
+
+        return URL.create(
+            drivername="postgresql+psycopg",
+            username=username,
+            password=password.get_secret_value(),
+            host=self.db_host,
+            port=self.db_port,
+            database=self.db_name,
+        )
+
+    @property
+    def app_database_url(self) -> URL:
+        return self._database_url(
+            self.db_app_username,
+            self.db_app_password,
+        )
+
+    @property
+    def migrator_database_url(self) -> URL:
+        return self._database_url(
+            self.db_migrator_username,
+            self.db_migrator_password,
+        )
+
     @field_validator("cors_origins")
     @classmethod
     def validate_cors_origins(cls, origins: list[str]) -> list[str]:
@@ -49,7 +92,10 @@ class Settings(BaseSettings):
             if self.debug:
                 raise ValueError("Debug mode must be disabled in production.")
 
-            if any(not origin.startswith("https://") for origin in self.cors_origins):
+            if any(
+                not origin.startswith("https://")
+                for origin in self.cors_origins
+            ):
                 raise ValueError("Production CORS origins must use HTTPS.")
 
         return self
