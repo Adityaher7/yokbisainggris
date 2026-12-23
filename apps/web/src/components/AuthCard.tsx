@@ -33,9 +33,9 @@ export function AuthCard({
     return (
       <div>
         <h2 className="ybi-card-title">Masuk ke Akun</h2>
-        <form onSubmit={onLogin} className="ybi-row">
+        <form onSubmit={onLogin} className="ybi-form-stack">
           <input
-            className="ybi-input grow"
+            className="ybi-input"
             type="email"
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}
@@ -44,7 +44,7 @@ export function AuthCard({
             required
           />
           <input
-            className="ybi-input grow"
+            className="ybi-input"
             type="password"
             value={password}
             onChange={(e) => onPasswordChange(e.target.value)}
@@ -52,7 +52,11 @@ export function AuthCard({
             disabled={busyAction !== null}
             required
           />
-          <button className="ybi-btn ybi-btn-primary" type="submit" disabled={busyAction !== null}>
+          <button
+            className="ybi-btn ybi-btn-primary full"
+            type="submit"
+            disabled={busyAction !== null}
+          >
             {busyAction === "login" ? "Masuk..." : "Login"}
           </button>
         </form>
@@ -61,26 +65,24 @@ export function AuthCard({
   }
 
   return (
-    <div>
-      <div className="ybi-row-between">
-        <div>
-          <span className="ybi-badge purple">{user.status.toUpperCase()}</span>
-          <p style={{ margin: "0.45rem 0 0.2rem", fontWeight: 700 }}>{user.email_normalized}</p>
-          {progress && (
-            <p className="ybi-muted">
-              {progress.completed_lessons} lesson selesai · <strong>{progress.total_xp} XP</strong>
-            </p>
-          )}
-        </div>
-        <button
-          className="ybi-btn ybi-btn-secondary"
-          type="button"
-          onClick={onLogout}
-          disabled={busyAction !== null}
-        >
-          {busyAction === "logout" ? "Logging out..." : "Logout"}
-        </button>
+    <div className="ybi-row-between">
+      <div>
+        <span className="ybi-badge blue">{user.status.toUpperCase()}</span>
+        <p style={{ margin: "0.45rem 0 0.2rem", fontWeight: 700 }}>{user.email_normalized}</p>
+        {progress && (
+          <p className="ybi-muted">
+            {progress.completed_lessons} lesson selesai · <strong>{progress.total_xp} XP</strong>
+          </p>
+        )}
       </div>
+      <button
+        className="ybi-btn ybi-btn-secondary"
+        type="button"
+        onClick={onLogout}
+        disabled={busyAction !== null}
+      >
+        {busyAction === "logout" ? "Logging out..." : "Logout"}
+      </button>
     </div>
   );
 }
