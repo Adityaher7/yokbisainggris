@@ -175,8 +175,9 @@ function App() {
     try {
       const res = await api.login(email, password);
       setUser(res.user);
+      setActiveTab("learn");
       showNotice("Berhasil login!");
-      await loadUserData();
+      await Promise.all([loadUserData(), loadPublicData()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login gagal.");
     } finally {
@@ -203,6 +204,7 @@ function App() {
       setInvitations([]);
       setLatestInviteToken(null);
       setInviteValidation(null);
+      setActiveTab("learn");
       setBusyAction(null);
     }
   };
@@ -313,6 +315,49 @@ function App() {
     }
   };
 
+  if (booting) {
+    return (
+      <main className="ybi-auth-gate">
+        <section className="ybi-card" style={{ textAlign: "center" }}>
+          <p className="ybi-muted">Memeriksa sesi...</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main className="ybi-auth-gate">
+        <div className="ybi-auth-hero">
+          <div className="ybi-logo">YBI</div>
+          <h1 className="ybi-title">yokbisainggris</h1>
+          <p className="ybi-muted">Masuk dulu untuk mulai belajar dan kumpulkan XP.</p>
+        </div>
+
+        {error && (
+          <div role="alert" className="ybi-banner error">
+            <strong>Error:</strong> {error}
+          </div>
+        )}
+
+        <section className="ybi-card">
+          <AuthCard
+            booting={false}
+            user={null}
+            progress={null}
+            email={email}
+            password={password}
+            busyAction={busyAction}
+            onEmailChange={setEmail}
+            onPasswordChange={setPassword}
+            onLogin={handleLogin}
+            onLogout={handleLogout}
+          />
+        </section>
+      </main>
+    );
+  }
+
   const activeCourse = lessonSession
     ? courses.find((c) => c.id === lessonSession.courseId) ?? null
     : null;
@@ -351,21 +396,19 @@ function App() {
           >
             Leaderboard
           </button>
-          {!booting && user && (
-            <button
-              type="button"
-              className={`ybi-nav-btn${activeTab === "invitations" ? " active" : ""}`}
-              onClick={() => setActiveTab("invitations")}
-            >
-              Undangan
-            </button>
-          )}
+          <button
+            type="button"
+            className={`ybi-nav-btn${activeTab === "invitations" ? " active" : ""}`}
+            onClick={() => setActiveTab("invitations")}
+          >
+            Undangan
+          </button>
           <button
             type="button"
             className={`ybi-nav-btn${activeTab === "profile" ? " active" : ""}`}
             onClick={() => setActiveTab("profile")}
           >
-            {user ? "Akun" : "Login"}
+            Akun
           </button>
         </nav>
       )}
@@ -388,7 +431,7 @@ function App() {
           lessons={lessonsByCourse[activeCourse.id] ?? []}
           currentIndex={lessonSession.lessonIndex}
           completedIds={completedIds}
-          canComplete={Boolean(user)}
+          canComplete={true}
           busyAction={busyAction}
           onBack={() => setLessonSession(null)}
           onSelectIndex={(idx) =>
@@ -411,7 +454,7 @@ function App() {
 
           {activeTab === "leaderboard" && <LeaderboardCard entries={leaderboard} />}
 
-          {activeTab === "invitations" && !booting && user && (
+          {activeTab === "invitations" && (
             <InvitationCard
               invitations={invitations}
               latestToken={latestInviteToken}
@@ -427,7 +470,7 @@ function App() {
           {activeTab === "profile" && (
             <section className="ybi-card">
               <AuthCard
-                booting={booting}
+                booting={false}
                 user={user}
                 progress={progress}
                 email={email}
@@ -438,16 +481,14 @@ function App() {
                 onLogin={handleLogin}
                 onLogout={handleLogout}
               />
-              {!booting && user && (
-                <ProfileForm
-                  displayName={displayName}
-                  leaderboardOptIn={leaderboardOptIn}
-                  busyAction={busyAction}
-                  onDisplayNameChange={setDisplayName}
-                  onLeaderboardOptInChange={setLeaderboardOptIn}
-                  onSubmit={handleSaveProfile}
-                />
-              )}
+              <ProfileForm
+                displayName={displayName}
+                leaderboardOptIn={leaderboardOptIn}
+                busyAction={busyAction}
+                onDisplayNameChange={setDisplayName}
+                onLeaderboardOptInChange={setLeaderboardOptIn}
+                onSubmit={handleSaveProfile}
+              />
             </section>
           )}
         </>
