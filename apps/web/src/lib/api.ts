@@ -1,9 +1,18 @@
 ﻿const API_BASE_URL = "/api";
+const CSRF_STORAGE_KEY = "ybi_csrf_token";
 
-let csrfToken: string | null = null;
+let csrfToken: string | null =
+  typeof window !== "undefined" ? window.sessionStorage.getItem(CSRF_STORAGE_KEY) : null;
 
 export function setCsrfToken(token: string | null) {
   csrfToken = token;
+  if (typeof window !== "undefined") {
+    if (token) {
+      window.sessionStorage.setItem(CSRF_STORAGE_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(CSRF_STORAGE_KEY);
+    }
+  }
 }
 
 export interface HealthResponse {
@@ -20,6 +29,22 @@ export interface AuthUser {
 export interface LoginResponse {
   user: AuthUser;
   csrf_token: string;
+}
+
+export interface Profile {
+  user_id: string;
+  display_name: string | null;
+  timezone: string;
+  native_mode_enabled: boolean;
+  profile_visibility: string;
+  presence_enabled: boolean;
+  leaderboard_opt_in: boolean;
+  version: number;
+}
+
+export interface UpdateProfilePayload {
+  display_name?: string;
+  leaderboard_opt_in?: boolean;
 }
 
 export interface Course {
@@ -97,6 +122,12 @@ export const api = {
     setCsrfToken(null);
   },
   getMe: () => request<AuthUser>("/auth/me"),
+  getProfile: () => request<Profile>("/profile"),
+  updateProfile: (payload: UpdateProfilePayload) =>
+    request<Profile>("/profile", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
   getCourses: () => request<Course[]>("/learning/courses"),
   getLessons: (courseId: string) =>
     request<Lesson[]>(`/learning/courses/${courseId}/lessons`),

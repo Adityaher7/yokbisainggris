@@ -13,6 +13,8 @@ function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [email, setEmail] = useState("user1234@gmail.com");
   const [password, setPassword] = useState("user1234");
+  const [displayName, setDisplayName] = useState("");
+  const [leaderboardOptIn, setLeaderboardOptIn] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
   const [lessonsByCourse, setLessonsByCourse] = useState<Record<string, Lesson[]>>({});
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
@@ -34,9 +36,15 @@ function App() {
     }
   };
 
-  const loadProgress = async () => {
+  const loadUserData = async () => {
     try {
-      setProgress(await api.getProgressSummary());
+      const [prog, prof] = await Promise.all([
+        api.getProgressSummary(),
+        api.getProfile(),
+      ]);
+      setProgress(prog);
+      setDisplayName(prof.display_name ?? "");
+      setLeaderboardOptIn(prof.leaderboard_opt_in);
     } catch {
       setProgress(null);
     }
@@ -48,7 +56,7 @@ function App() {
       .getMe()
       .then((me) => {
         setUser(me);
-        return loadProgress();
+        return loadUserData();
       })
       .catch(() => setUser(null));
   }, []);
@@ -61,7 +69,7 @@ function App() {
       const res = await api.login(email, password);
       setUser(res.user);
       setNotice("Berhasil login!");
-      await loadProgress();
+      await loadUserData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login gagal.");
     }
@@ -75,6 +83,24 @@ function App() {
     } finally {
       setUser(null);
       setProgress(null);
+      setDisplayName("");
+      setLeaderboardOptIn(false);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    try {
+      await api.updateProfile({
+        display_name: displayName.trim(),
+        leaderboard_opt_in: leaderboardOptIn,
+      });
+      setNotice("Profil berhasil diperbarui!");
+      await loadPublicData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memperbarui profil.");
     }
   };
 
@@ -84,7 +110,7 @@ function App() {
     try {
       await api.completeLesson(lessonId, 100);
       setNotice("Lesson selesai! Score: 100");
-      await Promise.all([loadProgress(), loadPublicData()]);
+      await Promise.all([loadUserData(), loadPublicData()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyelesaikan lesson.");
     }
@@ -109,6 +135,35 @@ function App() {
                 <strong>{progress.total_xp} XP</strong>
               </p>
             )}
+            <form
+              onSubmit={handleSaveProfile}
+              style={{
+                display: "flex",
+                gap: "0.75rem",
+                flexWrap: "wrap",
+                alignItems: "center",
+                margin: "1rem 0",
+                paddingTop: "1rem",
+                borderTop: "1px solid #444",
+              }}
+            >
+              <input
+                type="text"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Nama tampilan"
+                required
+              />
+              <label style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                <input
+                  type="checkbox"
+                  checked={leaderboardOptIn}
+                  onChange={(e) => setLeaderboardOptIn(e.target.checked)}
+                />
+                Tampil di leaderboard
+              </label>
+              <button type="submit">Simpan Profil</button>
+            </form>
             <button onClick={handleLogout}>Logout</button>
           </div>
         ) : (
