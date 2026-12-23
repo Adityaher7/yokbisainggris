@@ -1,14 +1,14 @@
-﻿/* Full-screen App Layout (Sidebar kiri + Konten penuh) */
+﻿/* Full-screen Clean Sky-Blue Layout */
 .ybi-app {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
   width: 100%;
 }
 
 .ybi-sidebar {
   background: var(--surface);
-  border-right: 2px solid var(--border);
+  border-right: 1px solid var(--border);
   padding: 1.5rem 1rem;
   display: flex;
   flex-direction: column;
@@ -22,69 +22,69 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0 0.4rem;
+  padding: 0 0.5rem;
 }
 
 .ybi-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #4ec0ff 0%, #1d9bf0 100%);
   color: #ffffff;
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 1.05rem;
-  box-shadow: 0 4px 0 #0369a1;
+  font-size: 1rem;
+  box-shadow: 0 6px 14px rgba(41, 168, 245, 0.28);
   flex-shrink: 0;
 }
 
 .ybi-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--primary-dark);
+  color: var(--text);
 }
 
 .ybi-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 .ybi-nav-btn {
   width: 100%;
   text-align: left;
-  padding: 0.78rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: 14px;
-  border: 2px solid transparent;
+  border: none;
   background: transparent;
   color: var(--text-muted);
-  font-weight: 700;
-  font-size: 0.96rem;
+  font-weight: 600;
+  font-size: 0.94rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .ybi-nav-btn:hover {
-  background: var(--primary-soft);
+  background: var(--surface-soft);
   color: var(--primary-dark);
 }
 
 .ybi-nav-btn.active {
   background: var(--primary-soft);
   color: var(--primary-dark);
-  border-color: var(--border-strong);
+  font-weight: 700;
 }
 
 .ybi-sidebar-footer {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 2px dashed var(--border);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 .ybi-main {
@@ -92,7 +92,7 @@
   padding: 2rem 2.5rem 3.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.4rem;
 }
 
 .ybi-topbar {
@@ -101,21 +101,22 @@
   align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
-  padding: 1.15rem 1.5rem;
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  padding: 1.35rem 1.65rem;
+  background: linear-gradient(135deg, #4ec0ff 0%, #1d9bf0 100%);
   color: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 5px 0 #0369a1;
+  border-radius: 24px;
+  box-shadow: 0 12px 26px rgba(29, 155, 240, 0.22);
 }
 
 .ybi-topbar-title {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .ybi-topbar-sub {
-  margin: 0.15rem 0 0;
+  margin: 0.2rem 0 0;
   font-size: 0.9rem;
   opacity: 0.92;
 }
@@ -130,29 +131,29 @@
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.22);
-  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(6px);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .ybi-stat-pill.xp {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fde68a;
+  background: #ffffff;
+  color: #b45309;
 }
 
-/* Login Gate (Full height, rapi di tengah) */
+/* Login Screen */
 .ybi-auth-gate {
   min-height: 100vh;
   width: 100%;
   display: grid;
   place-items: center;
   padding: 2rem 1.25rem;
+  background: radial-gradient(circle at top center, #e6f5ff 0%, #f6faff 55%, #ffffff 100%);
 }
 
 .ybi-auth-box {
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -163,10 +164,11 @@
 }
 
 .ybi-auth-hero .ybi-logo {
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 0.85rem;
-  font-size: 1.35rem;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 0.9rem;
+  font-size: 1.3rem;
+  border-radius: 18px;
 }
 
 .ybi-form-stack {
@@ -177,34 +179,34 @@
 
 .ybi-banner {
   padding: 0.9rem 1.15rem;
-  border-radius: 14px;
+  border-radius: 16px;
   font-weight: 600;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
 }
 
 .ybi-banner.error {
   background: var(--red-soft);
-  border: 2px solid #fca5a5;
+  border: 1px solid #fecaca;
   color: var(--red-text);
 }
 
 .ybi-banner.notice {
   background: var(--green-soft);
-  border: 2px solid #6ee7b7;
+  border: 1px solid #a7f3d0;
   color: var(--green-text);
 }
 
 .ybi-card {
   background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 20px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
   padding: 1.5rem;
-  box-shadow: 0 4px 0 var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .ybi-card-title {
   margin: 0 0 1.1rem;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: var(--text);
   display: flex;
@@ -216,7 +218,7 @@
 .ybi-divider {
   margin-top: 1.2rem;
   padding-top: 1.2rem;
-  border-top: 2px dashed var(--border);
+  border-top: 1px solid var(--border);
 }
 
 .ybi-row {
@@ -236,19 +238,20 @@
 
 .ybi-input {
   width: 100%;
-  padding: 0.72rem 0.95rem;
-  border-radius: 12px;
-  border: 2px solid var(--border-strong);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
   background: var(--bg);
   color: var(--text);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   outline: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ybi-input:focus {
   border-color: var(--primary);
   background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(41, 168, 245, 0.15);
 }
 
 .ybi-input.sm {
@@ -281,13 +284,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.7rem 1.15rem;
-  border-radius: 12px;
-  border: 2px solid transparent;
-  font-size: 0.94rem;
+  padding: 0.72rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
 .ybi-btn.full {
@@ -295,7 +298,7 @@
 }
 
 .ybi-btn:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: scale(0.98);
 }
 
 .ybi-btn:disabled {
@@ -304,51 +307,47 @@
 }
 
 .ybi-btn-primary {
-  background: var(--primary);
+  background: linear-gradient(135deg, #3bb5ff 0%, #1d9bf0 100%);
   color: #ffffff;
-  box-shadow: 0 4px 0 var(--primary-dark);
+  box-shadow: 0 6px 16px rgba(29, 155, 240, 0.25);
 }
 
 .ybi-btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: linear-gradient(135deg, #29a8f5 0%, #1488d8 100%);
 }
 
 .ybi-btn-secondary {
   background: var(--primary-soft);
   color: var(--primary-dark);
-  border-color: var(--border-strong);
-  box-shadow: 0 3px 0 var(--border-strong);
 }
 
 .ybi-btn-secondary:hover:not(:disabled) {
-  background: #bae6fd;
+  background: #d4eeff;
 }
 
 .ybi-btn-success {
   background: var(--green);
   color: #ffffff;
-  box-shadow: 0 4px 0 var(--green-dark);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.22);
 }
 
 .ybi-btn-danger {
   background: var(--red-soft);
   color: var(--red-text);
-  border-color: #fca5a5;
-  box-shadow: 0 3px 0 #fca5a5;
+  border-color: #fecaca;
 }
 
 .ybi-btn-danger:hover:not(:disabled) {
-  background: #fecaca;
+  background: #fee2e2;
 }
 
 .ybi-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.65rem;
+  padding: 0.24rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-size: 0.76rem;
+  font-weight: 700;
 }
 
 .ybi-badge.purple,
@@ -379,10 +378,10 @@
 
 .ybi-course-card {
   background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: 20px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
   padding: 1.5rem;
-  box-shadow: 0 4px 0 var(--border);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 1.25rem;
 }
 
@@ -393,7 +392,7 @@
 .ybi-course-desc {
   margin: 0.35rem 0 1rem;
   color: var(--text-muted);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
 }
 
 .ybi-lesson-list,
@@ -418,12 +417,12 @@
   padding: 1rem 1.15rem;
   border-radius: 16px;
   background: var(--bg);
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
 }
 
 .ybi-lesson-item.done {
-  background: #f0fdf4;
-  border-color: #86efac;
+  background: #f2fcf7;
+  border-color: #bbf7d0;
 }
 
 .ybi-lesson-meta {
@@ -439,16 +438,15 @@
 
 .ybi-progress-track {
   width: 100%;
-  height: 12px;
+  height: 10px;
   border-radius: 999px;
   background: var(--primary-soft);
   overflow: hidden;
-  border: 1px solid var(--border);
 }
 
 .ybi-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 100%);
+  background: linear-gradient(90deg, #4ec0ff 0%, #1d9bf0 100%);
   border-radius: 999px;
   transition: width 0.25s ease;
 }
@@ -457,16 +455,15 @@
   padding: 1.75rem;
   border-radius: 18px;
   background: var(--bg);
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   margin: 1.25rem 0;
 }
 
 .ybi-token-box {
   margin-bottom: 1rem;
   padding: 0.95rem 1.1rem;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--primary-soft);
-  border: 2px solid var(--border-strong);
   color: var(--primary-dark);
 }
 
@@ -486,9 +483,9 @@
 }
 
 .ybi-rank {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   font-weight: 800;
@@ -498,8 +495,8 @@
 }
 
 .ybi-rank.top1 {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--gold-soft);
+  color: var(--gold-text);
 }
 
 .ybi-muted {
@@ -508,36 +505,47 @@
   margin: 0;
 }
 
+/* Mobile: Bottom Navigation Bar ala aplikasi HP */
 @media (max-width: 820px) {
   .ybi-app {
     grid-template-columns: 1fr;
   }
 
   .ybi-sidebar {
-    position: static;
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
     height: auto;
+    z-index: 50;
     border-right: none;
-    border-bottom: 2px solid var(--border);
-    padding: 1rem;
-    gap: 1rem;
+    border-top: 1px solid var(--border);
+    padding: 0.55rem 0.75rem;
+    gap: 0;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.05);
   }
 
-  .ybi-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .ybi-nav-btn {
-    width: auto;
-    flex: 1 1 100px;
-    text-align: center;
-  }
-
+  .ybi-brand,
   .ybi-sidebar-footer {
     display: none;
   }
 
+  .ybi-nav {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0.35rem;
+  }
+
+  .ybi-nav-btn {
+    width: auto;
+    flex: 1;
+    text-align: center;
+    padding: 0.65rem 0.4rem;
+    font-size: 0.84rem;
+  }
+
   .ybi-main {
-    padding: 1.25rem 1rem 2.5rem;
+    padding: 1.25rem 1rem 5.5rem;
   }
 }
