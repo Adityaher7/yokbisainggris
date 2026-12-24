@@ -25,22 +25,17 @@ def get_user_permissions(db: Session, user_id: uuid.UUID) -> set[str]:
 
 def require_permission(permission_key: str) -> Callable[..., User]:
     def dependency(
-        current_session: Annotated[UserSession, Depends(get_current_session)],
+        current_session: Annotated[tuple[UserSession, User], Depends(get_current_session)],
         db: Annotated[Session, Depends(get_db)],
     ) -> User:
-        permissions = get_user_permissions(db, current_session.user_id)
+        _, current_user = current_session
+        permissions = get_user_permissions(db, current_user.id)
         if permission_key not in permissions:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Forbidden",
             )
-        user = db.get(User, current_session.user_id)
-        if user is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Unauthenticated",
-            )
-        return user
+        return current_user
 
     return dependency
 
