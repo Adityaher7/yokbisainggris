@@ -1,4 +1,4 @@
-﻿const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://192.168.0.2:8000";
 const CSRF_STORAGE_KEY = "ybi_csrf_token";
 
 let csrfToken: string | null =
