@@ -15,10 +15,13 @@
 - [x] Perbaikan error `Failed to fetch` (tambah origin `http://localhost` & `capacitor://localhost` ke `CORSMiddleware` di `main.py`).
 - [x] Verifikasi autentikasi (Daftar / Masuk) dari APK Android ke backend lokal berhasil.
 - [x] Verifikasi build APK lewat GitHub Actions.
+- [x] Commit & push perubahan `CORSMiddleware` dan `docs/PROGRESS.md` (`b936247`).
+- [x] Import 4 file *agent rules* (`AGENT_WORKFLOW.md`, `DECISION_LOG.md`, `DEFINITION_OF_DONE.md`, `PROJECT_CONSTITUTION.md`) ke skill `yokbisainggris-dev`.
+- [x] Import 5 file baseline v1.2.0 (`DECISION_LOG_2.md`, `FEATURE_BACKLOG.md`, `PRD_VERSION_HISTORY.md`, `SPEC_README.md`, `PACKAGE_MANIFEST.json`) ke staging skill `yokbisainggris-dev`.
 
 ## 3. Belum Selesai / Next Steps ⏳
-- [ ] Commit & push perubahan `CORSMiddleware` di `apps/api/src/yokbisainggris_api/main.py`.
-- [ ] Petakan fitur yang sudah & belum berdasarkan dokumen di `/docs` (PRD, teknik, implementasi, agent rules).
+- [ ] Import sisa subfolder di `/docs`: `docs/IMPLEMENTATION/`, `docs/PRD/`, `docs/PRODUCT/`, dan `docs/TECHNICAL/`.
+- [ ] Petakan fitur yang sudah & belum berdasarkan dokumen `FEATURE_BACKLOG.md` dan `docs/IMPLEMENTATION/21_Implementation_Readiness_Checklist.md`.
 - [ ] Poles UI/UX & layout Android (safe area/status bar, spacing, responsivitas) — **ditunda sampai semua fitur beres**.
 
 ## 4. Catatan / Keputusan Penting
