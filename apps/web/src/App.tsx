@@ -5,6 +5,7 @@ import { InvitationCard } from "./components/InvitationCard";
 import { LeaderboardCard } from "./components/LeaderboardCard";
 import { LessonPlayer } from "./components/LessonPlayer";
 import { ProfileForm } from "./components/ProfileForm";
+import { getStrings } from "./lib/i18n";
 import {
   api,
   type AuthUser,
@@ -48,6 +49,7 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [nativeModeEnabled, setNativeModeEnabled] = useState(false);
   const [leaderboardOptIn, setLeaderboardOptIn] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
   const [lessonsByCourse, setLessonsByCourse] = useState<Record<string, Lesson[]>>({});
@@ -106,6 +108,7 @@ function App() {
       ]);
       setProgress(prog);
       setDisplayName(prof.display_name ?? "");
+      setNativeModeEnabled(prof.native_mode_enabled);
       setLeaderboardOptIn(prof.leaderboard_opt_in);
       setInvitations(invs);
     } catch {
@@ -145,7 +148,8 @@ function App() {
         if (!active) return;
         setProgress(prog);
         setDisplayName(prof.display_name ?? "");
-        setLeaderboardOptIn(prof.leaderboard_opt_in);
+        setNativeModeEnabled(prof.native_mode_enabled);
+      setLeaderboardOptIn(prof.leaderboard_opt_in);
         setInvitations(invs);
       } catch {
         if (!active) return;
@@ -218,6 +222,7 @@ function App() {
       setUser(null);
       setProgress(null);
       setDisplayName("");
+      setNativeModeEnabled(false);
       setLeaderboardOptIn(false);
       setInvitations([]);
       setLatestInviteToken(null);
@@ -235,9 +240,10 @@ function App() {
     try {
       await api.updateProfile({
         display_name: displayName.trim(),
+        native_mode_enabled: nativeModeEnabled,
         leaderboard_opt_in: leaderboardOptIn,
       });
-      showNotice("Profil berhasil diperbarui!");
+      showNotice(getStrings(nativeModeEnabled).profileUpdatedNotice);
       await loadPublicData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Gagal memperbarui profil.";
@@ -440,7 +446,7 @@ function App() {
               setActiveTab("profile");
             }}
           >
-            Akun
+            {getStrings(nativeModeEnabled).navProfile}
           </button>
         </nav>
 
@@ -544,9 +550,11 @@ function App() {
                 />
                 <ProfileForm
                   displayName={displayName}
+                  nativeModeEnabled={nativeModeEnabled}
                   leaderboardOptIn={leaderboardOptIn}
                   busyAction={busyAction}
                   onDisplayNameChange={setDisplayName}
+                  onNativeModeEnabledChange={setNativeModeEnabled}
                   onLeaderboardOptInChange={setLeaderboardOptIn}
                   onSubmit={handleSaveProfile}
                 />

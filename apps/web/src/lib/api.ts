@@ -1,4 +1,4 @@
-﻿const API_BASE_URL = "/api";
+﻿const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 const CSRF_STORAGE_KEY = "ybi_csrf_token";
 
 let csrfToken: string | null =
@@ -44,6 +44,7 @@ export interface Profile {
 
 export interface UpdateProfilePayload {
   display_name?: string;
+  native_mode_enabled?: boolean;
   leaderboard_opt_in?: boolean;
 }
 

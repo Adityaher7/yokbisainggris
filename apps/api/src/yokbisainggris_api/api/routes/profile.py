@@ -1,4 +1,4 @@
-from typing import Annotated
+﻿from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -14,6 +14,15 @@ from yokbisainggris_api.schemas.profile import (
 )
 
 router = APIRouter(prefix="/profile", tags=["profile"])
+
+NON_NULLABLE_PROFILE_FIELDS = (
+    "display_name",
+    "timezone",
+    "native_mode_enabled",
+    "profile_visibility",
+    "presence_enabled",
+    "leaderboard_opt_in",
+)
 
 
 @router.get("", response_model=ProfileResponse)
@@ -48,9 +57,16 @@ def update_my_profile(
         )
 
     updates = payload.model_dump(exclude_unset=True)
-    if "display_name" in updates and updates["display_name"] is not None:
+    for field in NON_NULLABLE_PROFILE_FIELDS:
+        if field in updates and updates[field] is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Field '{field}' cannot be null.",
+            )
+
+    if "display_name" in updates:
         updates["display_name"] = updates["display_name"].strip()
-    if "timezone" in updates and updates["timezone"] is not None:
+    if "timezone" in updates:
         updates["timezone"] = updates["timezone"].strip()
 
     for field, value in updates.items():
