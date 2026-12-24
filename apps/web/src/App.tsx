@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { AuthCard } from "./components/AuthCard";
+import { ConsentCard } from "./components/ConsentCard";
 import { CourseList } from "./components/CourseList";
 import { LifeModeCard } from "./components/LifeModeCard";
 import { CatCompanionCard } from "./components/CatCompanionCard";
@@ -13,6 +14,7 @@ import { getStrings } from "./lib/i18n";
 import {
   api,
   type AuthUser,
+  type ConsentRecord,
   type Course,
   type CreateInvitationPayload,
   type Invitation,
@@ -64,6 +66,7 @@ function App() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [placementAttempts, setPlacementAttempts] = useState<PlacementAttempt[]>([]);
   const [srsCards, setSrsCards] = useState<SrsCard[]>([]);
+  const [consents, setConsents] = useState<ConsentRecord[]>([]);
   const [latestInviteToken, setLatestInviteToken] = useState<string | null>(null);
   const [inviteValidation, setInviteValidation] = useState<ValidateInvitationResponse | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>(() => readCompletedLessons());
@@ -110,12 +113,13 @@ function App() {
 
   const loadUserData = async () => {
     try {
-      const [prog, prof, invs, placements, cards] = await Promise.all([
+      const [prog, prof, invs, placements, cards, userConsents] = await Promise.all([
         api.getProgressSummary(),
         api.getProfile(),
         api.getInvitations(),
         api.getPlacementHistory(),
         api.getSrsCards(),
+        api.getConsents(),
       ]);
       setProgress(prog);
       setDisplayName(prof.display_name ?? "");
@@ -124,11 +128,13 @@ function App() {
       setInvitations(invs);
       setPlacementAttempts(placements);
       setSrsCards(cards);
+      setConsents(userConsents);
     } catch {
       setProgress(null);
       setInvitations([]);
       setPlacementAttempts([]);
       setSrsCards([]);
+      setConsents([]);
     }
   };
 
@@ -155,12 +161,13 @@ function App() {
         const me = await api.getMe();
         if (!active) return;
         setUser(me);
-        const [prog, prof, invs, placements, cards] = await Promise.all([
+        const [prog, prof, invs, placements, cards, userConsents] = await Promise.all([
         api.getProgressSummary(),
         api.getProfile(),
         api.getInvitations(),
         api.getPlacementHistory(),
         api.getSrsCards(),
+        api.getConsents(),
       ]);
         if (!active) return;
         setProgress(prog);
@@ -170,6 +177,7 @@ function App() {
         setInvitations(invs);
       setPlacementAttempts(placements);
       setSrsCards(cards);
+      setConsents(userConsents);
       } catch {
         if (!active) return;
         setUser(null);
@@ -177,6 +185,7 @@ function App() {
         setInvitations([]);
       setPlacementAttempts([]);
       setSrsCards([]);
+      setConsents([]);
       } finally {
         if (active) setBooting(false);
       }
@@ -248,6 +257,7 @@ function App() {
       setInvitations([]);
       setPlacementAttempts([]);
       setSrsCards([]);
+      setConsents([]);
       setLatestInviteToken(null);
       setInviteValidation(null);
       setActiveTab("learn");
@@ -418,6 +428,40 @@ function App() {
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mereview kartu SRS.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleGrantConsent = async (consentType: string, policyVersion: string) => {
+    setError(null);
+    setNotice(null);
+    setBusyAction(`consent:grant:${consentType}`);
+    try {
+      const created = await api.grantConsent({
+        consent_type: consentType,
+        policy_version: policyVersion,
+        source: "profile_settings",
+      });
+      setConsents((prev) => [created, ...prev]);
+      showNotice(nativeModeEnabled ? "Consent granted." : "Persetujuan tersimpan.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan persetujuan.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleRevokeConsent = async (consentId: string, reason?: string) => {
+    setError(null);
+    setNotice(null);
+    setBusyAction(`consent:revoke:${consentId}`);
+    try {
+      const updated = await api.revokeConsent(consentId, reason);
+      setConsents((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      showNotice(nativeModeEnabled ? "Consent revoked." : "Persetujuan dicabut.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mencabut persetujuan.");
     } finally {
       setBusyAction(null);
     }
@@ -654,6 +698,13 @@ function App() {
                   onLeaderboardOptInChange={setLeaderboardOptIn}
                   onSubmit={handleSaveProfile}
                 />
+                <ConsentCard
+                  nativeModeEnabled={nativeModeEnabled}
+                  consents={consents}
+                  busyAction={busyAction}
+                  onGrant={handleGrantConsent}
+                  onRevoke={handleRevokeConsent}
+                />
               </section>
             )}
           </>
@@ -664,6 +715,7 @@ function App() {
 }
 
 export default App;
+
 
 
 
