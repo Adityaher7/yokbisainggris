@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { AuthCard } from "./components/AuthCard";
 import { CourseList } from "./components/CourseList";
+import { LifeModeCard } from "./components/LifeModeCard";
 import { InvitationCard } from "./components/InvitationCard";
 import { LeaderboardCard } from "./components/LeaderboardCard";
 import { LessonPlayer } from "./components/LessonPlayer";
@@ -510,6 +511,8 @@ function App() {
         ) : (
           <>
             {activeTab === "learn" && (
+              <>
+              <LifeModeCard nativeModeEnabled={nativeModeEnabled} />
               <CourseList
                 nativeModeEnabled={nativeModeEnabled}
                 courses={courses}
@@ -519,6 +522,7 @@ function App() {
                   setLessonSession({ courseId, lessonIndex })
                 }
               />
+            </>
             )}
 
             {activeTab === "leaderboard" && <LeaderboardCard
