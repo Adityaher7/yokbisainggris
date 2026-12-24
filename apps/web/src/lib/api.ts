@@ -1,4 +1,27 @@
-﻿const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://192.168.0.2:8000";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ??
+  import.meta.env.VITE_API_URL ??
+  "http://192.168.0.2:8000";
+
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  requestId?: string;
+
+  constructor(status: number, code: string, message: string, requestId?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+    this.requestId = requestId;
+  }
+}
+
+let onUnauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorizedHandler = handler;
+}
 const CSRF_STORAGE_KEY = "ybi_csrf_token";
 
 let csrfToken: string | null =
@@ -137,7 +160,32 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`HTTP ${res.status}: ${text}`);
+    let code = "http_error";
+    let message = `Permintaan gagal (${res.status}).`;
+    let requestId: string | undefined;
+
+    try {
+      const parsed = JSON.parse(text);
+      const err = parsed?.error ?? parsed;
+      code = err?.code ?? code;
+      message = err?.message ?? message;
+      requestId = parsed?.request_id ?? err?.request_id;
+    } catch {
+      if (text) message = text;
+    }
+
+    if (res.status === 401) {
+      setCsrfToken(null);
+      onUnauthorizedHandler?.();
+      throw new ApiError(
+        401,
+        code,
+        "Sesi kamu sudah berakhir atau belum terautentikasi. Silakan login ulang.",
+        requestId,
+      );
+    }
+
+    throw new ApiError(res.status, code, message, requestId);
   }
 
   if (res.status === 204) return undefined as T;

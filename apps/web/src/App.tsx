@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AuthCard } from "./components/AuthCard";
 import { AiTutorPanel } from "./components/AiTutorPanel";
 import { ConsentCard } from "./components/ConsentCard";
@@ -28,6 +28,7 @@ import {
   type SrsCard,
   type ValidateInvitationResponse,
 } from "./lib/api";
+import { setUnauthorizedHandler } from "./lib/api";
 import "./App.css";
 
 const COMPLETED_LESSONS_KEY = "ybi_completed_lessons";
@@ -116,6 +117,40 @@ function App() {
       setError(err instanceof Error ? err.message : "Gagal memuat data.");
     }
   };
+
+  const unauthCooldownRef = useRef<number>(0);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      const now = Date.now();
+      if (now - unauthCooldownRef.current < 1500) return;
+      unauthCooldownRef.current = now;
+
+      if (typeof window !== "undefined") {
+        window.sessionStorage.removeItem(COMPLETED_LESSONS_KEY);
+      }
+      setLessonSession(null);
+      setUser(null);
+      setProgress(null);
+      setDisplayName("");
+      setNativeModeEnabled(false);
+      setInvitations([]);
+      setPlacementAttempts([]);
+      setSrsCards([]);
+      setConsents([]);
+      setTutorSessions([]);
+      setActiveTutorSessionId(null);
+      setTutorMessages([]);
+      setLatestInviteToken(null);
+      setInviteValidation(null);
+      setError(null);
+      showNotice("Sesi berakhir. Silakan login ulang.");
+    });
+
+    return () => {
+      setUnauthorizedHandler(null);
+    };
+  }, []);
 
   const loadUserData = async () => {
     try {
