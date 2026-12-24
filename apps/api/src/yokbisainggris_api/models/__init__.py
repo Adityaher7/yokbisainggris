@@ -2,6 +2,7 @@
 from yokbisainggris_api.models.consent import ConsentRecord
 from yokbisainggris_api.models.invitation import Invitation, InvitationRedemption
 from yokbisainggris_api.models.learning import Course, Lesson, LessonProgress
+from yokbisainggris_api.models.placement import PlacementAttempt
 from yokbisainggris_api.models.profile import Profile
 from yokbisainggris_api.models.rbac import Permission, Role, RolePermission, UserRole
 from yokbisainggris_api.models.session import UserSession
@@ -16,6 +17,7 @@ __all__ = [
     "Lesson",
     "LessonProgress",
     "Permission",
+    "PlacementAttempt",
     "Profile",
     "Role",
     "RolePermission",
