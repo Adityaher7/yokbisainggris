@@ -2,6 +2,7 @@
 import { AuthCard } from "./components/AuthCard";
 import { CourseList } from "./components/CourseList";
 import { LifeModeCard } from "./components/LifeModeCard";
+import { CatCompanionCard } from "./components/CatCompanionCard";
 import { InvitationCard } from "./components/InvitationCard";
 import { LeaderboardCard } from "./components/LeaderboardCard";
 import { LessonPlayer } from "./components/LessonPlayer";
@@ -512,6 +513,7 @@ function App() {
           <>
             {activeTab === "learn" && (
               <>
+              <CatCompanionCard totalXp={progress?.total_xp ?? 0} completedLessons={progress?.completed_lessons ?? 0} nativeModeEnabled={nativeModeEnabled} />
               <LifeModeCard nativeModeEnabled={nativeModeEnabled} />
               <CourseList
                 nativeModeEnabled={nativeModeEnabled}
