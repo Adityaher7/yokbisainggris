@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from yokbisainggris_api.api.routes.auth import router as auth_router
+from yokbisainggris_api.api.routes.consent import router as consent_router
 from yokbisainggris_api.api.routes.invitation import (
     router as invitation_router,
 )
@@ -38,6 +39,7 @@ app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(invitation_router)
 app.include_router(learning_router)
+app.include_router(consent_router)
 
 
 @app.get("/health", tags=["Health"])
