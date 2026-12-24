@@ -126,3 +126,15 @@ def test_ai_tutor_blocks_after_consent_revoked() -> None:
     )
     assert blocked_session.status_code == 403
     assert blocked_session.json()["error"]["code"] == "forbidden"
+
+
+def test_ai_tutor_llm_fallback_on_error(monkeypatch) -> None:
+    from yokbisainggris_api.core.config import settings
+    from yokbisainggris_api.services import ai_tutor_llm
+
+    monkeypatch.setattr(settings, "ai_tutor_provider", "openai_compatible")
+    monkeypatch.setattr(settings, "ai_tutor_api_key", None)
+
+    reply, provider = ai_tutor_llm.generate_tutor_reply("I like coffee.", "A2")
+    assert provider == "stub"
+    assert "A2" in reply

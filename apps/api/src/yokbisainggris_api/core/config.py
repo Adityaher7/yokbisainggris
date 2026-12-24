@@ -1,4 +1,4 @@
-
+﻿
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -41,6 +41,12 @@ class Settings(BaseSettings):
 
     db_migrator_username: str = "yokbisainggris_migrator"
     db_migrator_password: SecretStr | None = None
+
+    ai_tutor_provider: Literal["stub", "openai_compatible"] = "stub"
+    ai_tutor_api_key: SecretStr | None = None
+    ai_tutor_base_url: str = "https://api.openai.com/v1"
+    ai_tutor_model: str = "gpt-4o-mini"
+    ai_tutor_timeout_seconds: float = Field(default=15.0, ge=1.0, le=120.0)
 
     def _database_url(
         self,
@@ -107,3 +113,4 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
+

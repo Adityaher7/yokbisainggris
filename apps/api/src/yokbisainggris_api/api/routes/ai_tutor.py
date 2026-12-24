@@ -20,6 +20,7 @@ from yokbisainggris_api.schemas.ai_tutor import (
     AiTutorSessionResponse,
     AiTutorTurnResponse,
 )
+from yokbisainggris_api.services.ai_tutor_llm import generate_tutor_reply
 
 router = APIRouter(prefix="/ai-tutor", tags=["AI Tutor"])
 
@@ -40,15 +41,6 @@ def _require_ai_consent(db: Session, user_id: uuid.UUID) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Active ai_processing consent is required to use AI Tutor.",
         )
-
-
-def _generate_tutor_reply(user_text: str, cefr_level: str) -> str:
-    cleaned = user_text.strip()
-    return (
-        f"[Tutor {cefr_level}] Good effort! You wrote: \"{cleaned}\". "
-        "Try expanding your sentence with a reason (e.g. using 'because' or 'so that') "
-        "to practice fluency."
-    )
 
 
 @router.get("/sessions", response_model=list[AiTutorSessionResponse])
@@ -157,10 +149,14 @@ def send_message(
     db.add(user_msg)
     db.flush()
 
+    assistant_reply, tutor_provider = generate_tutor_reply(
+        user_msg.content,
+        tutor_session.cefr_level,
+    )
     assistant_msg = AiTutorMessage(
         session_id=tutor_session.id,
         role="assistant",
-        content=_generate_tutor_reply(user_msg.content, tutor_session.cefr_level),
+        content=assistant_reply,
     )
     db.add(assistant_msg)
     db.flush()
@@ -172,7 +168,7 @@ def send_message(
         target_type="ai_tutor_session",
         target_id=str(tutor_session.id),
         request_id=getattr(request.state, "request_id", None),
-        metadata={"cefr_level": tutor_session.cefr_level},
+        metadata={"cefr_level": tutor_session.cefr_level, "provider": tutor_provider},
     )
     db.commit()
     db.refresh(user_msg)
