@@ -6,6 +6,7 @@ from yokbisainggris_api.models.placement import PlacementAttempt
 from yokbisainggris_api.models.profile import Profile
 from yokbisainggris_api.models.rbac import Permission, Role, RolePermission, UserRole
 from yokbisainggris_api.models.session import UserSession
+from yokbisainggris_api.models.srs import SrsCard
 from yokbisainggris_api.models.user import User
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "Profile",
     "Role",
     "RolePermission",
+    "SrsCard",
     "User",
     "UserRole",
     "UserSession",

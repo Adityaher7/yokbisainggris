@@ -11,6 +11,7 @@ from yokbisainggris_api.api.routes.invitation import (
 from yokbisainggris_api.api.routes.learning import router as learning_router
 from yokbisainggris_api.api.routes.placement import router as placement_router
 from yokbisainggris_api.api.routes.profile import router as profile_router
+from yokbisainggris_api.api.routes.srs import router as srs_router
 from yokbisainggris_api.core.auth import CSRF_HEADER_NAME
 from yokbisainggris_api.core.config import settings
 from yokbisainggris_api.core.observability import (
@@ -42,6 +43,7 @@ app.include_router(invitation_router)
 app.include_router(learning_router)
 app.include_router(consent_router)
 app.include_router(placement_router)
+app.include_router(srs_router)
 
 
 @app.get("/health", tags=["Health"])
