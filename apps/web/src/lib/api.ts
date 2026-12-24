@@ -197,6 +197,32 @@ export interface CreateSrsCardPayload {
   context_note?: string | null;
 }
 
+
+export interface AiTutorSession {
+  id: string;
+  title: string;
+  cefr_level: string;
+  created_at: string;
+}
+
+export interface CreateAiTutorSessionPayload {
+  title?: string;
+  cefr_level?: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+}
+
+export interface AiTutorMessage {
+  id: string;
+  session_id: string;
+  role: "user" | "assistant" | string;
+  content: string;
+  created_at: string;
+}
+
+export interface AiTutorTurnResponse {
+  user_message: AiTutorMessage;
+  assistant_message: AiTutorMessage;
+}
+
 export const api = {
   getHealth: () => request<HealthResponse>("/health"),
   register: async (email: string, password: string, displayName: string) => {
@@ -289,6 +315,20 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ quality }),
     }),
+  getAiTutorSessions: () => request<AiTutorSession[]>("/ai-tutor/sessions"),
+  createAiTutorSession: (payload: CreateAiTutorSessionPayload) =>
+    request<AiTutorSession>("/ai-tutor/sessions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getAiTutorMessages: (sessionId: string) =>
+    request<AiTutorMessage[]>(`/ai-tutor/sessions/${sessionId}/messages`),
+  sendAiTutorMessage: (sessionId: string, content: string) =>
+    request<AiTutorTurnResponse>(`/ai-tutor/sessions/${sessionId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    }),
 };
+
 
 
