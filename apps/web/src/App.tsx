@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { AuthCard } from "./components/AuthCard";
+import { AiTutorPanel } from "./components/AiTutorPanel";
 import { ConsentCard } from "./components/ConsentCard";
 import { CourseList } from "./components/CourseList";
 import { LifeModeCard } from "./components/LifeModeCard";
@@ -13,6 +14,8 @@ import { SrsCardPanel } from "./components/SrsCardPanel";
 import { getStrings } from "./lib/i18n";
 import {
   api,
+  type AiTutorMessage,
+  type AiTutorSession,
   type AuthUser,
   type ConsentRecord,
   type Course,
@@ -67,6 +70,9 @@ function App() {
   const [placementAttempts, setPlacementAttempts] = useState<PlacementAttempt[]>([]);
   const [srsCards, setSrsCards] = useState<SrsCard[]>([]);
   const [consents, setConsents] = useState<ConsentRecord[]>([]);
+  const [tutorSessions, setTutorSessions] = useState<AiTutorSession[]>([]);
+  const [activeTutorSessionId, setActiveTutorSessionId] = useState<string | null>(null);
+  const [tutorMessages, setTutorMessages] = useState<AiTutorMessage[]>([]);
   const [latestInviteToken, setLatestInviteToken] = useState<string | null>(null);
   const [inviteValidation, setInviteValidation] = useState<ValidateInvitationResponse | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>(() => readCompletedLessons());
@@ -113,13 +119,14 @@ function App() {
 
   const loadUserData = async () => {
     try {
-      const [prog, prof, invs, placements, cards, userConsents] = await Promise.all([
+      const [prog, prof, invs, placements, cards, userConsents, aiSessions] = await Promise.all([
         api.getProgressSummary(),
         api.getProfile(),
         api.getInvitations(),
         api.getPlacementHistory(),
         api.getSrsCards(),
         api.getConsents(),
+        api.getAiTutorSessions(),
       ]);
       setProgress(prog);
       setDisplayName(prof.display_name ?? "");
@@ -129,12 +136,16 @@ function App() {
       setPlacementAttempts(placements);
       setSrsCards(cards);
       setConsents(userConsents);
+      setTutorSessions(aiSessions);
     } catch {
       setProgress(null);
       setInvitations([]);
       setPlacementAttempts([]);
       setSrsCards([]);
       setConsents([]);
+      setTutorSessions([]);
+      setActiveTutorSessionId(null);
+      setTutorMessages([]);
     }
   };
 
@@ -161,13 +172,14 @@ function App() {
         const me = await api.getMe();
         if (!active) return;
         setUser(me);
-        const [prog, prof, invs, placements, cards, userConsents] = await Promise.all([
+        const [prog, prof, invs, placements, cards, userConsents, aiSessions] = await Promise.all([
         api.getProgressSummary(),
         api.getProfile(),
         api.getInvitations(),
         api.getPlacementHistory(),
         api.getSrsCards(),
         api.getConsents(),
+        api.getAiTutorSessions(),
       ]);
         if (!active) return;
         setProgress(prog);
@@ -178,6 +190,7 @@ function App() {
       setPlacementAttempts(placements);
       setSrsCards(cards);
       setConsents(userConsents);
+      setTutorSessions(aiSessions);
       } catch {
         if (!active) return;
         setUser(null);
@@ -186,6 +199,9 @@ function App() {
       setPlacementAttempts([]);
       setSrsCards([]);
       setConsents([]);
+      setTutorSessions([]);
+      setActiveTutorSessionId(null);
+      setTutorMessages([]);
       } finally {
         if (active) setBooting(false);
       }
@@ -258,6 +274,9 @@ function App() {
       setPlacementAttempts([]);
       setSrsCards([]);
       setConsents([]);
+      setTutorSessions([]);
+      setActiveTutorSessionId(null);
+      setTutorMessages([]);
       setLatestInviteToken(null);
       setInviteValidation(null);
       setActiveTab("learn");
@@ -467,6 +486,59 @@ function App() {
     }
   };
 
+  const hasAiConsent = (() => {
+    const latest = consents.find((c) => c.consent_type === "ai_processing");
+    return latest?.status === "granted";
+  })();
+
+  const handleSelectTutorSession = async (sessionId: string) => {
+    setError(null);
+    setBusyAction("tutor:select");
+    try {
+      const msgs = await api.getAiTutorMessages(sessionId);
+      setActiveTutorSessionId(sessionId);
+      setTutorMessages(msgs);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memuat pesan tutor.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleCreateTutorSession = async (
+    title: string,
+    cefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2"
+  ) => {
+    setError(null);
+    setNotice(null);
+    setBusyAction("tutor:create");
+    try {
+      const created = await api.createAiTutorSession({ title, cefr_level: cefrLevel });
+      setTutorSessions((prev) => [created, ...prev]);
+      setActiveTutorSessionId(created.id);
+      setTutorMessages([]);
+      showNotice(nativeModeEnabled ? "Tutor session created!" : "Sesi tutor dibuat!");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal membuat sesi tutor.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleSendTutorMessage = async (content: string) => {
+    if (!activeTutorSessionId) return;
+    setError(null);
+    setBusyAction("tutor:send");
+    try {
+      const turn = await api.sendAiTutorMessage(activeTutorSessionId, content);
+      setTutorMessages((prev) => [...prev, turn.user_message, turn.assistant_message]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengirim pesan.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   if (booting) {
     return (
       <main className="ybi-auth-gate">
@@ -643,6 +715,18 @@ function App() {
                 onCreate={handleCreateSrsCard}
                 onReview={handleReviewSrsCard}
               />
+              <AiTutorPanel
+                nativeModeEnabled={nativeModeEnabled}
+                hasAiConsent={hasAiConsent}
+                sessions={tutorSessions}
+                activeSessionId={activeTutorSessionId}
+                messages={tutorMessages}
+                busyAction={busyAction}
+                onSelectSession={handleSelectTutorSession}
+                onCreateSession={handleCreateTutorSession}
+                onSendMessage={handleSendTutorMessage}
+                onGoToPrivacy={() => setActiveTab("profile")}
+              />
               <CourseList
                 nativeModeEnabled={nativeModeEnabled}
                 courses={courses}
@@ -715,6 +799,7 @@ function App() {
 }
 
 export default App;
+
 
 
 
