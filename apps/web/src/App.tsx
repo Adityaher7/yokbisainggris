@@ -28,7 +28,7 @@ import {
   type SrsCard,
   type ValidateInvitationResponse,
 } from "./lib/api";
-import { setUnauthorizedHandler } from "./lib/api";
+import { ApiError, setUnauthorizedHandler } from "./lib/api";
 import "./App.css";
 
 const COMPLETED_LESSONS_KEY = "ybi_completed_lessons";
@@ -113,9 +113,7 @@ function App() {
         c.map(async (course) => [course.id, await api.getLessons(course.id)] as const)
       );
       setLessonsByCourse(Object.fromEntries(lessonEntries));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat data.");
-    }
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal memuat data."); }
   };
 
   const unauthCooldownRef = useRef<number>(0);
@@ -152,35 +150,54 @@ function App() {
     };
   }, []);
 
-  const loadUserData = async () => {
-    try {
-      const [prog, prof, invs, placements, cards, userConsents, aiSessions] = await Promise.all([
-        api.getProgressSummary(),
-        api.getProfile(),
-        api.getInvitations(),
-        api.getPlacementHistory(),
-        api.getSrsCards(),
-        api.getConsents(),
-        api.getAiTutorSessions(),
-      ]);
-      setProgress(prog);
-      setDisplayName(prof.display_name ?? "");
-      setNativeModeEnabled(prof.native_mode_enabled);
-      setLeaderboardOptIn(prof.leaderboard_opt_in);
-      setInvitations(invs);
-      setPlacementAttempts(placements);
-      setSrsCards(cards);
-      setConsents(userConsents);
-      setTutorSessions(aiSessions);
-    } catch {
-      setProgress(null);
-      setInvitations([]);
-      setPlacementAttempts([]);
-      setSrsCards([]);
-      setConsents([]);
-      setTutorSessions([]);
-      setActiveTutorSessionId(null);
-      setTutorMessages([]);
+  const isUnauthorizedError = (err: unknown) =>
+    err instanceof ApiError && err.status === 401;
+
+  const loadUserData = async (isActive?: () => boolean) => {
+    const canApply = () => (isActive ? isActive() : true);
+    const results = await Promise.allSettled([
+      api.getProgressSummary(),
+      api.getProfile(),
+      api.getInvitations(),
+      api.getPlacementHistory(),
+      api.getSrsCards(),
+      api.getConsents(),
+      api.getAiTutorSessions(),
+    ]);
+
+    if (!canApply()) return;
+
+    const firstUnauth = results.find(
+      (r) => r.status === "rejected" && isUnauthorizedError(r.reason)
+    );
+    if (firstUnauth) return;
+
+    const [progRes, profRes, invRes, placeRes, cardRes, consentRes, aiRes] = results;
+
+    if (progRes.status === "fulfilled") setProgress(progRes.value);
+    if (profRes.status === "fulfilled") {
+      setDisplayName(profRes.value.display_name ?? "");
+      setNativeModeEnabled(Boolean(profRes.value.native_mode_enabled));
+    }
+    if (invRes.status === "fulfilled") setInvitations(invRes.value);
+    if (placeRes.status === "fulfilled") setPlacementAttempts(placeRes.value);
+    if (cardRes.status === "fulfilled") setSrsCards(cardRes.value);
+    if (consentRes.status === "fulfilled") setConsents(consentRes.value);
+    if (aiRes.status === "fulfilled") {
+      setTutorSessions(aiRes.value);
+      setActiveTutorSessionId((prev) =>
+        prev && aiRes.value.some((s) => s.id === prev)
+          ? prev
+          : aiRes.value[0]?.id ?? null
+      );
+    }
+
+    const failedReasons = results
+      .filter((r): r is PromiseRejectedResult => r.status === "rejected")
+      .map((r) => (r.reason instanceof Error ? r.reason.message : "Gagal memuat sebagian data."));
+
+    if (failedReasons.length > 0) {
+      setError(failedReasons[0]);
     }
   };
 
@@ -200,32 +217,14 @@ function App() {
         setLessonsByCourse(Object.fromEntries(lessonEntries));
       } catch (err) {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Gagal memuat data.");
+        if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal memuat data.");
       }
 
       try {
         const me = await api.getMe();
         if (!active) return;
         setUser(me);
-        const [prog, prof, invs, placements, cards, userConsents, aiSessions] = await Promise.all([
-        api.getProgressSummary(),
-        api.getProfile(),
-        api.getInvitations(),
-        api.getPlacementHistory(),
-        api.getSrsCards(),
-        api.getConsents(),
-        api.getAiTutorSessions(),
-      ]);
-        if (!active) return;
-        setProgress(prog);
-        setDisplayName(prof.display_name ?? "");
-        setNativeModeEnabled(prof.native_mode_enabled);
-      setLeaderboardOptIn(prof.leaderboard_opt_in);
-        setInvitations(invs);
-      setPlacementAttempts(placements);
-      setSrsCards(cards);
-      setConsents(userConsents);
-      setTutorSessions(aiSessions);
+        await loadUserData(() => active);
       } catch {
         if (!active) return;
         setUser(null);
@@ -263,9 +262,7 @@ function App() {
       setActiveTab("learn");
       showNotice("Akun berhasil dibuat!");
       await Promise.all([loadUserData(), loadPublicData()]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registrasi gagal.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Registrasi gagal."); } finally {
       setBusyAction(null);
     }
   };
@@ -281,9 +278,7 @@ function App() {
       setActiveTab("learn");
       showNotice("Berhasil login!");
       await Promise.all([loadUserData(), loadPublicData()]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login gagal.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Login gagal."); } finally {
       setBusyAction(null);
     }
   };
@@ -334,11 +329,13 @@ function App() {
       await loadPublicData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Gagal memperbarui profil.";
+      if (!isUnauthorizedError(err)) {
       setError(
         msg.includes("403")
           ? `${msg} - silakan Logout lalu Login ulang untuk menyegarkan CSRF token.`
           : msg
       );
+    }
     } finally {
       setBusyAction(null);
     }
@@ -356,9 +353,7 @@ function App() {
       setLessonSession((prev) =>
         prev ? { ...prev, lessonIndex: prev.lessonIndex + 1 } : null
       );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyelesaikan lesson.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal menyelesaikan lesson."); } finally {
       setBusyAction(null);
     }
   };
@@ -372,9 +367,7 @@ function App() {
       setLatestInviteToken(created.token);
       setInvitations((prev) => [created.invitation, ...prev]);
       showNotice("Undangan berhasil dibuat!");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat undangan.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal membuat undangan."); } finally {
       setBusyAction(null);
     }
   };
@@ -386,9 +379,7 @@ function App() {
     try {
       const res = await api.validateInvitation(token, user?.email_normalized);
       setInviteValidation(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memvalidasi token.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal memvalidasi token."); } finally {
       setBusyAction(null);
     }
   };
@@ -402,9 +393,7 @@ function App() {
       showNotice("Undangan berhasil diredeem!");
       setInviteValidation(null);
       await loadUserData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal meredeem undangan.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal meredeem undangan."); } finally {
       setBusyAction(null);
     }
   };
@@ -419,9 +408,7 @@ function App() {
         prev.map((inv) => (inv.id === updated.id ? updated : inv))
       );
       showNotice("Undangan berhasil dicabut.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mencabut undangan.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal mencabut undangan."); } finally {
       setBusyAction(null);
     }
   };
@@ -438,9 +425,7 @@ function App() {
           ? `Placement saved! Level: ${attempt.cefr_level}`
           : `Placement tersimpan! Level: ${attempt.cefr_level}`
       );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan placement.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal menyimpan placement."); } finally {
       setBusyAction(null);
     }
   };
@@ -461,9 +446,7 @@ function App() {
       });
       setSrsCards((prev) => [created, ...prev]);
       showNotice(nativeModeEnabled ? "Card added!" : "Kartu ditambahkan!");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menambah kartu SRS.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal menambah kartu SRS."); } finally {
       setBusyAction(null);
     }
   };
@@ -480,9 +463,7 @@ function App() {
           ? `Reviewed! Next in ${updated.interval_days}d.`
           : `Direview! Jadwal ulang ${updated.interval_days} hari.`
       );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mereview kartu SRS.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal mereview kartu SRS."); } finally {
       setBusyAction(null);
     }
   };
@@ -499,9 +480,7 @@ function App() {
       });
       setConsents((prev) => [created, ...prev]);
       showNotice(nativeModeEnabled ? "Consent granted." : "Persetujuan tersimpan.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan persetujuan.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal menyimpan persetujuan."); } finally {
       setBusyAction(null);
     }
   };
@@ -514,9 +493,7 @@ function App() {
       const updated = await api.revokeConsent(consentId, reason);
       setConsents((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
       showNotice(nativeModeEnabled ? "Consent revoked." : "Persetujuan dicabut.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mencabut persetujuan.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal mencabut persetujuan."); } finally {
       setBusyAction(null);
     }
   };
@@ -533,9 +510,7 @@ function App() {
       const msgs = await api.getAiTutorMessages(sessionId);
       setActiveTutorSessionId(sessionId);
       setTutorMessages(msgs);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat pesan tutor.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal memuat pesan tutor."); } finally {
       setBusyAction(null);
     }
   };
@@ -553,9 +528,7 @@ function App() {
       setActiveTutorSessionId(created.id);
       setTutorMessages([]);
       showNotice(nativeModeEnabled ? "Tutor session created!" : "Sesi tutor dibuat!");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal membuat sesi tutor.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal membuat sesi tutor."); } finally {
       setBusyAction(null);
     }
   };
@@ -567,9 +540,7 @@ function App() {
     try {
       const turn = await api.sendAiTutorMessage(activeTutorSessionId, content);
       setTutorMessages((prev) => [...prev, turn.user_message, turn.assistant_message]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengirim pesan.");
-    } finally {
+    } catch (err) { if (!isUnauthorizedError(err)) setError(err instanceof Error ? err.message : "Gagal mengirim pesan."); } finally {
       setBusyAction(null);
     }
   };
