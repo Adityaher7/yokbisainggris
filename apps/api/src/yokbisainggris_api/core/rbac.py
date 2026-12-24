@@ -1,13 +1,15 @@
 ﻿import uuid
 from collections.abc import Callable
+from typing import Annotated
 
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from yokbisainggris_api.core.auth import get_current_user
+from yokbisainggris_api.core.auth import get_current_session
 from yokbisainggris_api.db.dependencies import get_db
 from yokbisainggris_api.models.rbac import Permission, RolePermission, UserRole
+from yokbisainggris_api.models.session import UserSession
 from yokbisainggris_api.models.user import User
 
 
@@ -23,16 +25,22 @@ def get_user_permissions(db: Session, user_id: uuid.UUID) -> set[str]:
 
 def require_permission(permission_key: str) -> Callable[..., User]:
     def dependency(
-        current_user: User = Depends(get_current_user),
-        db: Session = Depends(get_db),
+        current_session: Annotated[UserSession, Depends(get_current_session)],
+        db: Annotated[Session, Depends(get_db)],
     ) -> User:
-        permissions = get_user_permissions(db, current_user.id)
+        permissions = get_user_permissions(db, current_session.user_id)
         if permission_key not in permissions:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Forbidden",
             )
-        return current_user
+        user = db.get(User, current_session.user_id)
+        if user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Unauthenticated",
+            )
+        return user
 
     return dependency
 
