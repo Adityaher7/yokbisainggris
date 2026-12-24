@@ -64,6 +64,7 @@ function App() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const s = getStrings(nativeModeEnabled);
   const noticeTimerRef = useRef<number | null>(null);
 
   const showNotice = (message: string) => {
@@ -345,7 +346,7 @@ function App() {
     return (
       <main className="ybi-auth-gate">
         <section className="ybi-card" style={{ textAlign: "center" }}>
-          <p className="ybi-muted">Memeriksa sesi...</p>
+          <p className="ybi-muted">{s.authCheckingSession}</p>
         </section>
       </main>
     );
@@ -395,12 +396,7 @@ function App() {
   const pageTitle = lessonSession
     ? activeCourse?.title ?? "Belajar"
     : activeTab === "learn"
-      ? "Belajar"
-      : activeTab === "leaderboard"
-        ? "Leaderboard"
-        : activeTab === "invitations"
-          ? "Undangan"
-          : "Akun & Profil";
+      ? s.navLearn : activeTab === "leaderboard" ? s.navLeaderboard : activeTab === "invitations" ? s.navInvitations : s.navProfile;
 
   return (
     <div className="ybi-app">
@@ -418,9 +414,7 @@ function App() {
               setLessonSession(null);
               setActiveTab("learn");
             }}
-          >
-            Belajar
-          </button>
+          >{s.navLearn}</button>
           <button
             type="button"
             className={`ybi-nav-btn${activeTab === "leaderboard" && !lessonSession ? " active" : ""}`}
@@ -428,9 +422,7 @@ function App() {
               setLessonSession(null);
               setActiveTab("leaderboard");
             }}
-          >
-            Leaderboard
-          </button>
+          >{s.navLeaderboard}</button>
           <button
             type="button"
             className={`ybi-nav-btn${activeTab === "invitations" && !lessonSession ? " active" : ""}`}
@@ -438,9 +430,7 @@ function App() {
               setLessonSession(null);
               setActiveTab("invitations");
             }}
-          >
-            Undangan
-          </button>
+          >{s.navInvitations}</button>
           <button
             type="button"
             className={`ybi-nav-btn${activeTab === "profile" && !lessonSession ? " active" : ""}`}
@@ -449,7 +439,7 @@ function App() {
               setActiveTab("profile");
             }}
           >
-            {getStrings(nativeModeEnabled).navProfile}
+            {s.navProfile}
           </button>
         </nav>
 
@@ -463,7 +453,7 @@ function App() {
             onClick={handleLogout}
             disabled={busyAction !== null}
           >
-            {busyAction === "logout" ? "Logging out..." : "Logout"}
+            {busyAction === "logout" ? s.authLoggingOut : s.authLogoutBtn}
           </button>
         </div>
       </aside>
@@ -580,5 +570,6 @@ function App() {
 }
 
 export default App;
+
 
 
