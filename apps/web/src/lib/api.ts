@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://192.168.0.2:8000";
+﻿const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://192.168.0.2:8000";
 const CSRF_STORAGE_KEY = "ybi_csrf_token";
 
 let csrfToken: string | null =
@@ -144,6 +144,59 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return (await res.json()) as T;
 }
 
+
+export interface ConsentRecord {
+  id: string;
+  consent_type: string;
+  policy_version: string;
+  status: string;
+  source: string | null;
+  reason: string | null;
+  granted_at: string;
+  revoked_at: string | null;
+}
+
+export interface GrantConsentPayload {
+  consent_type: string;
+  policy_version: string;
+  source?: string | null;
+  reason?: string | null;
+}
+
+export interface PlacementAttempt {
+  id: string;
+  score: number;
+  total_questions: number;
+  cefr_level: string;
+  answers: Record<string, unknown> | null;
+  completed_at: string;
+}
+
+export interface SubmitPlacementPayload {
+  score: number;
+  total_questions: number;
+  answers?: Record<string, unknown> | null;
+}
+
+export interface SrsCard {
+  id: string;
+  front_text: string;
+  back_text: string;
+  context_note: string | null;
+  interval_days: number;
+  ease_factor: number;
+  repetitions: number;
+  due_at: string;
+  last_reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface CreateSrsCardPayload {
+  front_text: string;
+  back_text: string;
+  context_note?: string | null;
+}
+
 export const api = {
   getHealth: () => request<HealthResponse>("/health"),
   register: async (email: string, password: string, displayName: string) => {
@@ -207,5 +260,35 @@ export const api = {
     request<Invitation>(`/invitations/${invitationId}/revoke`, {
       method: "POST",
     }),
+  getConsents: () => request<ConsentRecord[]>("/consents"),
+  grantConsent: (payload: GrantConsentPayload) =>
+    request<ConsentRecord>("/consents", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  revokeConsent: (consentId: string, reason?: string) =>
+    request<ConsentRecord>(`/consents/${consentId}/revoke`, {
+      method: "POST",
+      body: JSON.stringify({ reason: reason ?? null }),
+    }),
+  getPlacementHistory: () => request<PlacementAttempt[]>("/placement/history"),
+  submitPlacement: (payload: SubmitPlacementPayload) =>
+    request<PlacementAttempt>("/placement/submit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getSrsCards: (dueOnly = false) =>
+    request<SrsCard[]>(`/srs/cards${dueOnly ? "?due_only=true" : ""}`),
+  createSrsCard: (payload: CreateSrsCardPayload) =>
+    request<SrsCard>("/srs/cards", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  reviewSrsCard: (cardId: string, quality: number) =>
+    request<SrsCard>(`/srs/cards/${cardId}/review`, {
+      method: "POST",
+      body: JSON.stringify({ quality }),
+    }),
 };
+
 
