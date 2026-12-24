@@ -70,3 +70,59 @@ def test_ai_tutor_session_and_message_with_consent() -> None:
     msg_res = client.get(f"/ai-tutor/sessions/{tutor_session['id']}/messages")
     assert msg_res.status_code == 200
     assert len(msg_res.json()) == 2
+
+
+def test_ai_tutor_blocks_after_consent_revoked() -> None:
+    client = TestClient(app)
+    csrf = _register_and_get_csrf(client)
+
+    grant_res = client.post(
+        "/consents",
+        headers={CSRF_HEADER_NAME: csrf},
+        json={
+            "consent_type": "ai_processing",
+            "policy_version": "1.0.0",
+            "source": "test",
+        },
+    )
+    assert grant_res.status_code == 201, grant_res.text
+    consent_id = grant_res.json()["id"]
+
+    session_res = client.post(
+        "/ai-tutor/sessions",
+        headers={CSRF_HEADER_NAME: csrf},
+        json={"title": "Revocable Session", "cefr_level": "A2"},
+    )
+    assert session_res.status_code == 201, session_res.text
+    tutor_session = session_res.json()
+
+    first_turn = client.post(
+        f"/ai-tutor/sessions/{tutor_session['id']}/messages",
+        headers={CSRF_HEADER_NAME: csrf},
+        json={"content": "I study English every night."},
+    )
+    assert first_turn.status_code == 201, first_turn.text
+
+    revoke_res = client.post(
+        f"/consents/{consent_id}/revoke",
+        headers={CSRF_HEADER_NAME: csrf},
+        json={"reason": "User revoked AI processing consent"},
+    )
+    assert revoke_res.status_code == 200, revoke_res.text
+    assert revoke_res.json()["status"] == "revoked"
+
+    blocked_msg = client.post(
+        f"/ai-tutor/sessions/{tutor_session['id']}/messages",
+        headers={CSRF_HEADER_NAME: csrf},
+        json={"content": "Should be blocked after revocation."},
+    )
+    assert blocked_msg.status_code == 403
+    assert blocked_msg.json()["error"]["code"] == "forbidden"
+
+    blocked_session = client.post(
+        "/ai-tutor/sessions",
+        headers={CSRF_HEADER_NAME: csrf},
+        json={"title": "After Revocation", "cefr_level": "A2"},
+    )
+    assert blocked_session.status_code == 403
+    assert blocked_session.json()["error"]["code"] == "forbidden"
