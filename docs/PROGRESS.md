@@ -15,14 +15,18 @@
 - [x] Perbaikan error `Failed to fetch` (tambah origin `http://localhost` & `capacitor://localhost` ke `CORSMiddleware` di `main.py`).
 - [x] Verifikasi autentikasi (Daftar / Masuk) dari APK Android ke backend lokal berhasil.
 - [x] Verifikasi build APK lewat GitHub Actions.
-- [x] Commit & push perubahan `CORSMiddleware` dan `docs/PROGRESS.md` (`b936247`).
-- [x] Import 4 file *agent rules* (`AGENT_WORKFLOW.md`, `DECISION_LOG.md`, `DEFINITION_OF_DONE.md`, `PROJECT_CONSTITUTION.md`) ke skill `yokbisainggris-dev`.
-- [x] Import 5 file baseline v1.2.0 (`DECISION_LOG_2.md`, `FEATURE_BACKLOG.md`, `PRD_VERSION_HISTORY.md`, `SPEC_README.md`, `PACKAGE_MANIFEST.json`) ke staging skill `yokbisainggris-dev`.
+- [x] Commit & push perubahan `CORSMiddleware` dan `docs/PROGRESS.md` (`b936247`, `356e8af`).
+- [x] Ingestion seluruh 58 file spesifikasi v1.2.0 (`DECISION_LOG`, `FEATURE_BACKLOG`, `PRD_VERSION_HISTORY`, `SPEC_README`, `PACKAGE_MANIFEST`, `PRODUCT`, `TECHNICAL`, `PRD 00–21`, `IMPLEMENTATION 01–22`) ke staging skill `yokbisainggris-dev`.
 
-## 3. Belum Selesai / Next Steps ⏳
-- [ ] Import sisa subfolder di `/docs`: `docs/IMPLEMENTATION/`, `docs/PRD/`, `docs/PRODUCT/`, dan `docs/TECHNICAL/`.
-- [ ] Petakan fitur yang sudah & belum berdasarkan dokumen `FEATURE_BACKLOG.md` dan `docs/IMPLEMENTATION/21_Implementation_Readiness_Checklist.md`.
-- [ ] Poles UI/UX & layout Android (safe area/status bar, spacing, responsivitas) — **ditunda sampai semua fitur beres**.
+## 3. Peta Jalan Aktif: Phase 0 (`21_Implementation_Readiness_Checklist.md`) ⏳
+- [ ] **Slice 0A:** Repository quality gates & config validation (`pnpm check`, lint/typecheck backend).
+- [ ] **Slice 0B:** PostgreSQL lokal + migrasi Alembic baseline (users, profiles, roles, permissions, sessions, invitations).
+- [ ] **Slice 0C:** Identity, invitation atomik, opaque cookie session + CSRF protection.
+- [ ] **Slice 0D:** RBAC deny-by-default, ownership helper (anti-BOLA), error envelope, request ID & audit log.
+- [ ] **Slice 0E:** Frontend app shell, localization catalog & 1 toggle `native_mode_enabled`.
+- [ ] **Slice 0F:** CI green & OpenAPI contract snapshot test.
+- [ ] Poles UI/UX & layout Android (safe area/status bar, spacing, responsivitas) — **ditunda sampai semua fitur inti beres**.
 
 ## 4. Catatan / Keputusan Penting
 - UI/UX sengaja ditunda sampai semua fitur inti selesai agar tidak bolak-balik rebuild APK.
+- Perubahan spesifikasi & release blockers mengacu pada `DECISION_LOG.md` dan `docs/PRD/20_Open_Decisions_and_Risks.md`.
