@@ -4,12 +4,14 @@ import type {
   Invitation,
   ValidateInvitationResponse,
 } from "../lib/api";
+import { getStrings } from "../lib/i18n";
 
 interface InvitationCardProps {
   invitations: Invitation[];
   latestToken: string | null;
   validationResult: ValidateInvitationResponse | null;
   busyAction: string | null;
+  nativeModeEnabled?: boolean;
   onCreate: (payload: CreateInvitationPayload) => Promise<void>;
   onValidate: (token: string) => Promise<void>;
   onRedeem: (token: string) => Promise<void>;
@@ -21,11 +23,13 @@ export function InvitationCard({
   latestToken,
   validationResult,
   busyAction,
+  nativeModeEnabled = false,
   onCreate,
   onValidate,
   onRedeem,
   onRevoke,
 }: InvitationCardProps) {
+  const t = getStrings(nativeModeEnabled);
   const [intendedEmail, setIntendedEmail] = useState("");
   const [maxUses, setMaxUses] = useState(1);
   const [expiresInHours, setExpiresInHours] = useState(72);
@@ -52,8 +56,10 @@ export function InvitationCard({
   return (
     <section className="ybi-card">
       <h2 className="ybi-card-title">
-        <span>Invitations</span>
-        <span className="ybi-badge purple">{invitations.length} Total</span>
+        <span>{t.invTitle}</span>
+        <span className="ybi-badge purple">
+          {invitations.length} {t.invTotal}
+        </span>
       </h2>
 
       <form onSubmit={handleCreateSubmit} className="ybi-row" style={{ marginBottom: "1rem" }}>
@@ -62,7 +68,7 @@ export function InvitationCard({
           type="email"
           value={intendedEmail}
           onChange={(e) => setIntendedEmail(e.target.value)}
-          placeholder="Email tujuan (opsional)"
+          placeholder={t.invEmailPlaceholder}
           disabled={busyAction !== null}
         />
         <label className="ybi-row" style={{ gap: "0.35rem", fontSize: "0.88rem", fontWeight: 600 }}>
@@ -78,7 +84,7 @@ export function InvitationCard({
           />
         </label>
         <label className="ybi-row" style={{ gap: "0.35rem", fontSize: "0.88rem", fontWeight: 600 }}>
-          Jam:
+          {t.invHoursLabel}
           <input
             className="ybi-input sm"
             type="number"
@@ -90,19 +96,19 @@ export function InvitationCard({
           />
         </label>
         <button className="ybi-btn ybi-btn-primary" type="submit" disabled={busyAction !== null}>
-          {busyAction === "invite:create" ? "Membuat..." : "Buat Undangan"}
+          {busyAction === "invite:create" ? t.invCreating : t.invCreateBtn}
         </button>
       </form>
 
       {latestToken && (
         <div className="ybi-token-box">
           <p style={{ margin: "0 0 0.45rem", fontWeight: 700, fontSize: "0.9rem" }}>
-            Token baru (hanya tampil sekali):
+            {t.invNewTokenNotice}
           </p>
           <div className="ybi-row">
             <code className="ybi-token-code">{latestToken}</code>
             <button className="ybi-btn ybi-btn-secondary" type="button" onClick={handleCopyToken}>
-              Salin Token
+              {t.invCopyToken}
             </button>
           </div>
         </div>
@@ -115,7 +121,7 @@ export function InvitationCard({
             type="text"
             value={tokenInput}
             onChange={(e) => setTokenInput(e.target.value)}
-            placeholder="Tempel token undangan di sini"
+            placeholder={t.invTokenPlaceholder}
             disabled={busyAction !== null}
           />
           <button
@@ -124,7 +130,7 @@ export function InvitationCard({
             disabled={busyAction !== null || tokenInput.trim().length < 10}
             onClick={() => void onValidate(tokenInput.trim())}
           >
-            {busyAction === "invite:validate" ? "Mengecek..." : "Cek Token"}
+            {busyAction === "invite:validate" ? t.invChecking : t.invCheckBtn}
           </button>
           <button
             className="ybi-btn ybi-btn-success"
@@ -132,19 +138,19 @@ export function InvitationCard({
             disabled={busyAction !== null || tokenInput.trim().length < 10}
             onClick={() => void onRedeem(tokenInput.trim())}
           >
-            {busyAction === "invite:redeem" ? "Mengklaim..." : "Redeem"}
+            {busyAction === "invite:redeem" ? t.invRedeeming : t.invRedeemBtn}
           </button>
         </div>
 
         {validationResult && (
           <p style={{ margin: "0.75rem 0 0", fontSize: "0.9rem" }}>
-            Status token:{" "}
+            {t.invTokenStatus}{" "}
             <span className={`ybi-badge ${validationResult.valid ? "green" : "red"}`}>
-              {validationResult.valid ? "Valid" : "Tidak valid"}
+              {validationResult.valid ? t.invValid : t.invInvalid}
             </span>
             {validationResult.valid && (
               <span className="ybi-muted" style={{ marginLeft: "0.5rem" }}>
-                role {validationResult.role_ceiling} · sisa pakai {validationResult.remaining_uses}
+                {t.invRemainingUses(validationResult.role_ceiling ?? "-", validationResult.remaining_uses ?? 0)}
               </span>
             )}
           </p>
@@ -152,9 +158,11 @@ export function InvitationCard({
       </div>
 
       <div className="ybi-divider">
-        <h3 style={{ margin: "0 0 0.75rem", fontSize: "1rem", fontWeight: 800 }}>Undangan Saya</h3>
+        <h3 style={{ margin: "0 0 0.75rem", fontSize: "1rem", fontWeight: 800 }}>
+          {t.invMyInvitations}
+        </h3>
         {invitations.length === 0 ? (
-          <p className="ybi-muted">Belum ada undangan yang dibuat.</p>
+          <p className="ybi-muted">{t.invEmpty}</p>
         ) : (
           <ul className="ybi-invite-list">
             {invitations.map((inv) => {
@@ -163,23 +171,23 @@ export function InvitationCard({
               const isExhausted = inv.use_count >= inv.max_uses;
               const isActive = !isRevoked && !isExpired && !isExhausted;
               const statusLabel = isRevoked
-                ? "Dicabut"
+                ? t.invStatusRevoked
                 : isExpired
-                  ? "Kedaluwarsa"
+                  ? t.invStatusExpired
                   : isExhausted
-                    ? "Habis"
-                    : "Aktif";
+                    ? t.invStatusExhausted
+                    : t.invStatusActive;
               const badgeTone = isActive ? "green" : isRevoked ? "red" : "muted";
 
               return (
                 <li key={inv.id} className="ybi-invite-item">
                   <div>
                     <div className="ybi-row" style={{ gap: "0.45rem" }}>
-                      <strong>{inv.intended_email ?? "Umum (siapa saja)"}</strong>
+                      <strong>{inv.intended_email ?? t.invPublic}</strong>
                       <span className={`ybi-badge ${badgeTone}`}>{statusLabel}</span>
                     </div>
                     <p className="ybi-muted" style={{ fontSize: "0.84rem", marginTop: "0.2rem" }}>
-                      Dipakai {inv.use_count}/{inv.max_uses} · role <code>{inv.role_ceiling}</code>
+                      {t.invUsed(inv.use_count, inv.max_uses)} · role <code>{inv.role_ceiling}</code>
                     </p>
                   </div>
                   {isActive && (
@@ -189,7 +197,7 @@ export function InvitationCard({
                       disabled={busyAction !== null}
                       onClick={() => void onRevoke(inv.id)}
                     >
-                      {busyAction === `invite:revoke:${inv.id}` ? "Mencabut..." : "Revoke"}
+                      {busyAction === `invite:revoke:${inv.id}` ? t.invRevoking : t.invRevokeBtn}
                     </button>
                   )}
                 </li>

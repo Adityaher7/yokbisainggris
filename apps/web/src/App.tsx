@@ -367,6 +367,7 @@ function App() {
 
           <section className="ybi-card">
             <AuthCard
+                  nativeModeEnabled={nativeModeEnabled}
               booting={false}
               user={null}
               progress={null}
@@ -493,6 +494,7 @@ function App() {
 
         {lessonSession && activeCourse ? (
           <LessonPlayer
+              nativeModeEnabled={nativeModeEnabled}
             course={activeCourse}
             lessons={lessonsByCourse[activeCourse.id] ?? []}
             currentIndex={lessonSession.lessonIndex}
@@ -509,6 +511,7 @@ function App() {
           <>
             {activeTab === "learn" && (
               <CourseList
+                nativeModeEnabled={nativeModeEnabled}
                 courses={courses}
                 lessonsByCourse={lessonsByCourse}
                 completedIds={completedIds}
@@ -518,10 +521,12 @@ function App() {
               />
             )}
 
-            {activeTab === "leaderboard" && <LeaderboardCard entries={leaderboard} />}
+            {activeTab === "leaderboard" && <LeaderboardCard
+                nativeModeEnabled={nativeModeEnabled} entries={leaderboard} />}
 
             {activeTab === "invitations" && (
               <InvitationCard
+                nativeModeEnabled={nativeModeEnabled}
                 invitations={invitations}
                 latestToken={latestInviteToken}
                 validationResult={inviteValidation}
@@ -536,6 +541,7 @@ function App() {
             {activeTab === "profile" && (
               <section className="ybi-card">
                 <AuthCard
+                  nativeModeEnabled={nativeModeEnabled}
                   booting={false}
                   user={user}
                   progress={progress}

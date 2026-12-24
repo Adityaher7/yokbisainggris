@@ -1,9 +1,11 @@
 ﻿import type { Course, Lesson } from "../lib/api";
+import { getStrings } from "../lib/i18n";
 
 interface CourseListProps {
   courses: Course[];
   lessonsByCourse: Record<string, Lesson[]>;
   completedIds: string[];
+  nativeModeEnabled?: boolean;
   onStartLesson: (courseId: string, lessonIndex: number) => void;
 }
 
@@ -11,17 +13,22 @@ export function CourseList({
   courses,
   lessonsByCourse,
   completedIds,
+  nativeModeEnabled = false,
   onStartLesson,
 }: CourseListProps) {
+  const t = getStrings(nativeModeEnabled);
+
   return (
     <section>
       <h2 className="ybi-card-title" style={{ paddingLeft: "0.25rem" }}>
-        <span>Pilih Course</span>
-        <span className="ybi-badge blue">{courses.length} Course</span>
+        <span>{t.chooseCourse}</span>
+        <span className="ybi-badge blue">
+          {courses.length} {t.courseCountSuffix}
+        </span>
       </h2>
       {courses.length === 0 ? (
         <div className="ybi-card">
-          <p className="ybi-muted">Memuat courses...</p>
+          <p className="ybi-muted">{t.loadingCourses}</p>
         </div>
       ) : (
         courses.map((course) => {
@@ -38,7 +45,7 @@ export function CourseList({
                     <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800 }}>{course.title}</h3>
                     <span className="ybi-badge blue">Level {course.level}</span>
                     <span className="ybi-badge muted">
-                      {doneCount}/{lessons.length} Selesai
+                      {doneCount}/{lessons.length} {t.doneShort}
                     </span>
                   </div>
                   {course.description && <p className="ybi-course-desc">{course.description}</p>}
@@ -49,7 +56,7 @@ export function CourseList({
                     className="ybi-btn ybi-btn-primary"
                     onClick={() => onStartLesson(course.id, startIndex)}
                   >
-                    {doneCount > 0 && doneCount < lessons.length ? "Lanjut Belajar →" : "Mulai Belajar →"}
+                    {doneCount > 0 && doneCount < lessons.length ? t.continueLearning : t.startLearning}
                   </button>
                 )}
               </div>
@@ -65,7 +72,7 @@ export function CourseList({
                             {idx + 1}. {lesson.title}
                           </strong>
                           <span className="ybi-badge gold">+{lesson.xp_reward} XP</span>
-                          {isDone && <span className="ybi-badge green">Selesai</span>}
+                          {isDone && <span className="ybi-badge green">{t.doneShort}</span>}
                         </div>
                       </div>
                       <button
@@ -73,7 +80,7 @@ export function CourseList({
                         className={`ybi-btn ${isDone ? "ybi-btn-secondary" : "ybi-btn-primary"}`}
                         onClick={() => onStartLesson(course.id, idx)}
                       >
-                        {isDone ? "Buka Ulang" : "Buka"}
+                        {isDone ? t.reopen : t.open}
                       </button>
                     </li>
                   );

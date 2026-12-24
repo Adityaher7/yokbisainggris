@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
 import type { AuthUser, ProgressSummary } from "../lib/api";
+import { getStrings } from "../lib/i18n";
 
 interface AuthCardProps {
   booting: boolean;
@@ -8,6 +9,7 @@ interface AuthCardProps {
   email: string;
   password: string;
   busyAction: string | null;
+  nativeModeEnabled?: boolean;
   onEmailChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onLogin: (e: React.FormEvent) => void;
@@ -22,17 +24,19 @@ export function AuthCard({
   email,
   password,
   busyAction,
+  nativeModeEnabled = false,
   onEmailChange,
   onPasswordChange,
   onLogin,
   onRegister,
   onLogout,
 }: AuthCardProps) {
+  const t = getStrings(nativeModeEnabled);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [registerName, setRegisterName] = useState("");
 
   if (booting) {
-    return <p className="ybi-muted">Memeriksa sesi...</p>;
+    return <p className="ybi-muted">{t.authCheckingSession}</p>;
   }
 
   if (!user) {
@@ -57,7 +61,7 @@ export function AuthCard({
               onClick={() => setMode("login")}
               disabled={busyAction !== null}
             >
-              Masuk
+              {t.authTabLogin}
             </button>
             <button
               type="button"
@@ -66,13 +70,13 @@ export function AuthCard({
               onClick={() => setMode("register")}
               disabled={busyAction !== null}
             >
-              Daftar
+              {t.authTabRegister}
             </button>
           </div>
         )}
 
         <h2 className="ybi-card-title">
-          {isRegister ? "Buat Akun Baru" : "Masuk ke Akun"}
+          {isRegister ? t.authTitleRegister : t.authTitleLogin}
         </h2>
 
         <form onSubmit={handleSubmit} className="ybi-form-stack" autoComplete="on">
@@ -84,7 +88,7 @@ export function AuthCard({
               autoComplete="name"
               value={registerName}
               onChange={(e) => setRegisterName(e.target.value)}
-              placeholder="Nama Tampilan"
+              placeholder={t.displayNamePlaceholder}
               disabled={busyAction !== null}
               required
             />
@@ -118,12 +122,12 @@ export function AuthCard({
             disabled={busyAction !== null}
           >
             {busyAction === "register"
-              ? "Mendaftar..."
+              ? t.authRegistering
               : busyAction === "login"
-                ? "Masuk..."
+                ? t.authLoggingIn
                 : isRegister
-                  ? "Daftar & Masuk"
-                  : "Login"}
+                  ? t.authRegisterBtn
+                  : t.authLoginBtn}
           </button>
         </form>
       </div>
@@ -137,7 +141,7 @@ export function AuthCard({
         <p style={{ margin: "0.45rem 0 0.2rem", fontWeight: 700 }}>{user.email_normalized}</p>
         {progress && (
           <p className="ybi-muted">
-            {progress.completed_lessons} lesson selesai · <strong>{progress.total_xp} XP</strong>
+            {t.lbLessonsCompleted(progress.completed_lessons)} · <strong>{progress.total_xp} XP</strong>
           </p>
         )}
       </div>
@@ -147,7 +151,7 @@ export function AuthCard({
         onClick={onLogout}
         disabled={busyAction !== null}
       >
-        {busyAction === "logout" ? "Logging out..." : "Logout"}
+        {busyAction === "logout" ? t.authLoggingOut : t.authLogoutBtn}
       </button>
     </div>
   );

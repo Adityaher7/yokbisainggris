@@ -1,18 +1,22 @@
 ﻿import type { LeaderboardEntry } from "../lib/api";
+import { getStrings } from "../lib/i18n";
 
 interface LeaderboardCardProps {
   entries: LeaderboardEntry[];
+  nativeModeEnabled?: boolean;
 }
 
-export function LeaderboardCard({ entries }: LeaderboardCardProps) {
+export function LeaderboardCard({ entries, nativeModeEnabled = false }: LeaderboardCardProps) {
+  const t = getStrings(nativeModeEnabled);
+
   return (
     <section className="ybi-card">
       <h2 className="ybi-card-title">
-        <span>Leaderboard</span>
-        <span className="ybi-badge gold">Top Learners</span>
+        <span>{t.lbTitle}</span>
+        <span className="ybi-badge gold">{t.lbBadge}</span>
       </h2>
       {entries.length === 0 ? (
-        <p className="ybi-muted">Belum ada data leaderboard.</p>
+        <p className="ybi-muted">{t.lbEmpty}</p>
       ) : (
         <ol className="ybi-lb-list">
           {entries.map((entry, idx) => (
@@ -22,7 +26,7 @@ export function LeaderboardCard({ entries }: LeaderboardCardProps) {
                 <div>
                   <div style={{ fontWeight: 700 }}>{entry.display_name}</div>
                   <div className="ybi-muted" style={{ fontSize: "0.8rem" }}>
-                    {entry.completed_lessons} lesson selesai
+                    {t.lbLessonsCompleted(entry.completed_lessons)}
                   </div>
                 </div>
               </div>

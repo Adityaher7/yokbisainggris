@@ -1,4 +1,5 @@
 ﻿import type { Course, Lesson } from "../lib/api";
+import { getStrings } from "../lib/i18n";
 
 interface LessonPlayerProps {
   course: Course;
@@ -7,6 +8,7 @@ interface LessonPlayerProps {
   completedIds: string[];
   canComplete: boolean;
   busyAction: string | null;
+  nativeModeEnabled?: boolean;
   onBack: () => void;
   onSelectIndex: (index: number) => void;
   onCompleteAndNext: (lessonId: string) => Promise<void>;
@@ -19,10 +21,12 @@ export function LessonPlayer({
   completedIds,
   canComplete,
   busyAction,
+  nativeModeEnabled = false,
   onBack,
   onSelectIndex,
   onCompleteAndNext,
 }: LessonPlayerProps) {
+  const t = getStrings(nativeModeEnabled);
   const isFinished = currentIndex >= lessons.length;
   const currentLesson = !isFinished ? lessons[currentIndex] : null;
   const progressPct =
@@ -34,17 +38,17 @@ export function LessonPlayer({
     return (
       <section className="ybi-card" style={{ textAlign: "center", padding: "2.25rem 1.5rem" }}>
         <span className="ybi-badge green" style={{ marginBottom: "0.75rem" }}>
-          COURSE SELESAI
+          {t.courseCompletedBadge}
         </span>
         <h2 style={{ margin: "0.5rem 0 0.4rem", fontSize: "1.5rem", fontWeight: 800 }}>
-          Mantap! Kamu menyelesaikan {course.title}
+          {t.courseCompletedTitle} {course.title}
         </h2>
         <p className="ybi-muted" style={{ marginBottom: "1.5rem" }}>
-          Semua {lessons.length} lesson di course ini sudah kamu lewati.
+          {t.courseCompletedDesc(lessons.length)}
         </p>
         <div className="ybi-row" style={{ justifyContent: "center" }}>
           <button type="button" className="ybi-btn ybi-btn-primary" onClick={onBack}>
-            Kembali ke Daftar Course
+            {t.backToCourses}
           </button>
         </div>
       </section>
@@ -54,9 +58,9 @@ export function LessonPlayer({
   if (!currentLesson) {
     return (
       <section className="ybi-card">
-        <p className="ybi-muted">Lesson tidak ditemukan.</p>
+        <p className="ybi-muted">{t.lessonNotFound}</p>
         <button type="button" className="ybi-btn ybi-btn-secondary" onClick={onBack} style={{ marginTop: "1rem" }}>
-          Kembali
+          {t.back}
         </button>
       </section>
     );
@@ -70,10 +74,10 @@ export function LessonPlayer({
     <section className="ybi-card">
       <div className="ybi-row-between" style={{ marginBottom: "1rem" }}>
         <button type="button" className="ybi-btn ybi-btn-secondary" onClick={onBack} disabled={busyAction !== null}>
-          ← Kembali
+          {t.back}
         </button>
         <span className="ybi-badge blue">
-          Lesson {currentIndex + 1} dari {lessons.length}
+          {t.lessonOf(currentIndex + 1, lessons.length)}
         </span>
       </div>
 
@@ -85,7 +89,7 @@ export function LessonPlayer({
         <div className="ybi-row" style={{ marginBottom: "0.65rem" }}>
           <span className="ybi-badge blue">{course.title}</span>
           <span className="ybi-badge gold">+{currentLesson.xp_reward} XP</span>
-          {isDone && <span className="ybi-badge green">Sudah Selesai</span>}
+          {isDone && <span className="ybi-badge green">{t.alreadyDone}</span>}
         </div>
         <h2 style={{ margin: "0 0 0.75rem", fontSize: "1.4rem", fontWeight: 800 }}>
           {currentLesson.title}
@@ -102,7 +106,7 @@ export function LessonPlayer({
           disabled={currentIndex === 0 || busyAction !== null}
           onClick={() => onSelectIndex(currentIndex - 1)}
         >
-          ← Sebelumnya
+          {t.previous}
         </button>
 
         {canComplete ? (
@@ -113,10 +117,10 @@ export function LessonPlayer({
             onClick={() => void onCompleteAndNext(currentLesson.id)}
           >
             {isSaving
-              ? "Menyimpan..."
+              ? t.saving
               : isLast
-                ? "Selesaikan Course"
-                : "Selesaikan & Lanjut →"}
+                ? t.finishCourse
+                : t.completeAndNext}
           </button>
         ) : (
           <button
@@ -124,7 +128,7 @@ export function LessonPlayer({
             className="ybi-btn ybi-btn-primary"
             onClick={() => onSelectIndex(currentIndex + 1)}
           >
-            {isLast ? "Selesai Preview" : "Lanjut Preview →"}
+            {isLast ? t.finishPreview : t.nextPreview}
           </button>
         )}
       </div>
