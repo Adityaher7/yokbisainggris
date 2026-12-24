@@ -71,6 +71,75 @@ const LIFE_SCENARIOS: LifeScenario[] = [
       },
     ],
   },
+  {
+    id: "airport",
+    category: "Travel",
+    titleEn: "Airport Check-in",
+    titleId: "Check-in Bandara",
+    promptEn: "The check-in agent asks for your travel documents.",
+    promptId: "Petugas check-in meminta dokumen perjalanan kamu.",
+    npcLine: "Good morning! May I see your passport and booking confirmation?",
+    options: [
+      {
+        text: "Here you go. I also have one bag to check in.",
+        isNatural: true,
+        feedbackEn: "Spot on! \"Here you go\" is the most natural phrase when handing something over.",
+        feedbackId: "Tepat banget! \"Here you go\" adalah frasa paling natural saat menyerahkan sesuatu.",
+      },
+      {
+        text: "Take this passport.",
+        isNatural: false,
+        feedbackEn: "Sounds abrupt. Use \"Here you go\" or \"Sure, here it is\" instead.",
+        feedbackId: "Terdengar kurang ramah. Pakai \"Here you go\" atau \"Sure, here it is\".",
+      },
+    ],
+  },
+  {
+    id: "restaurant",
+    category: "Dining",
+    titleEn: "Asking for the Bill",
+    titleId: "Meminta Tagihan Restoran",
+    promptEn: "You've finished your meal and want to pay.",
+    promptId: "Kamu sudah selesai makan dan ingin membayar.",
+    npcLine: "How was everything tonight?",
+    options: [
+      {
+        text: "Everything was delicious! Could we get the bill when you have a moment?",
+        isNatural: true,
+        feedbackEn: "Super polite and natural! Adding \"when you have a moment\" sounds very considerate.",
+        feedbackId: "Sangat sopan dan natural! Tambahan \"when you have a moment\" terdengar ramah.",
+      },
+      {
+        text: "Food finished. Money please.",
+        isNatural: false,
+        feedbackEn: "Too blunt. Try \"Could we get the check/bill, please?\".",
+        feedbackId: "Terlalu kaku/singkat. Coba pakai \"Could we get the bill, please?\".",
+      },
+    ],
+  },
+  {
+    id: "interview",
+    category: "Work & Career",
+    titleEn: "Handling a Tough Question",
+    titleId: "Menjawab Pertanyaan Wawancara",
+    promptEn: "The interviewer asks about a mistake you made before.",
+    promptId: "Pewawancara menanyakan kesalahan yang pernah kamu buat.",
+    npcLine: "Can you tell me about a time something didn't go as planned?",
+    options: [
+      {
+        text: "Earlier in my project, we missed a deadline, so I set up weekly check-ins to prevent it.",
+        isNatural: true,
+        feedbackEn: "Strong answer! You owned the mistake and showed what you improved.",
+        feedbackId: "Jawaban kuat! Kamu mengakui masalah dan menunjukkan solusi nyatanya.",
+      },
+      {
+        text: "It was never my fault, my teammates were slow.",
+        isNatural: false,
+        feedbackEn: "Blaming others is a red flag in interviews. Focus on what you learned and fixed.",
+        feedbackId: "Menyalahkan orang lain kurang baik saat interview. Fokus pada solusi & pembelajaran.",
+      },
+    ],
+  },
 ];
 
 interface LifeModeCardProps {
@@ -80,6 +149,8 @@ interface LifeModeCardProps {
 export function LifeModeCard({ nativeModeEnabled = false }: LifeModeCardProps) {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [answeredCorrectly, setAnsweredCorrectly] = useState(false);
 
   const scenario = LIFE_SCENARIOS[scenarioIdx];
   const selectedOption = selectedIdx !== null ? scenario.options[selectedIdx] : null;
@@ -87,6 +158,21 @@ export function LifeModeCard({ nativeModeEnabled = false }: LifeModeCardProps) {
   const handleSelectScenario = (idx: number) => {
     setScenarioIdx(idx);
     setSelectedIdx(null);
+    setAnsweredCorrectly(false);
+  };
+
+  const handlePickOption = (idx: number) => {
+    const opt = scenario.options[idx];
+    setSelectedIdx(idx);
+    if (opt.isNatural) {
+      if (!answeredCorrectly) {
+        setStreak((s) => s + 1);
+        setAnsweredCorrectly(true);
+      }
+    } else {
+      setStreak(0);
+      setAnsweredCorrectly(false);
+    }
   };
 
   return (
@@ -95,7 +181,12 @@ export function LifeModeCard({ nativeModeEnabled = false }: LifeModeCardProps) {
         <h2 className="ybi-card-title" style={{ margin: 0 }}>
           {nativeModeEnabled ? "Life Mode" : "Life Mode (Latihan Nyata)"}
         </h2>
-        <span className="ybi-badge purple">{scenario.category}</span>
+        <div className="ybi-row" style={{ gap: "0.4rem" }}>
+          <span className="ybi-badge gold">
+            {nativeModeEnabled ? `Streak: ${streak}` : `Streak: ${streak}`}
+          </span>
+          <span className="ybi-badge purple">{scenario.category}</span>
+        </div>
       </div>
 
       <div className="ybi-row" style={{ marginBottom: "1rem", flexWrap: "wrap", gap: "0.5rem" }}>
@@ -135,7 +226,7 @@ export function LifeModeCard({ nativeModeEnabled = false }: LifeModeCardProps) {
                     : "ybi-btn-danger"
               }`}
               style={{ textAlign: "left", justifyContent: "flex-start" }}
-              onClick={() => setSelectedIdx(idx)}
+              onClick={() => handlePickOption(idx)}
             >
               {opt.text}
             </button>
@@ -144,10 +235,7 @@ export function LifeModeCard({ nativeModeEnabled = false }: LifeModeCardProps) {
       </div>
 
       {selectedOption && (
-        <div
-          className="ybi-token-box"
-          style={{ marginTop: "1rem" }}
-        >
+        <div className="ybi-token-box" style={{ marginTop: "1rem" }}>
           <span className={`ybi-badge ${selectedOption.isNatural ? "green" : "red"}`}>
             {selectedOption.isNatural
               ? nativeModeEnabled
