@@ -6,7 +6,9 @@ import { CatCompanionCard } from "./components/CatCompanionCard";
 import { InvitationCard } from "./components/InvitationCard";
 import { LeaderboardCard } from "./components/LeaderboardCard";
 import { LessonPlayer } from "./components/LessonPlayer";
+import { PlacementCard } from "./components/PlacementCard";
 import { ProfileForm } from "./components/ProfileForm";
+import { SrsCardPanel } from "./components/SrsCardPanel";
 import { getStrings } from "./lib/i18n";
 import {
   api,
@@ -16,7 +18,9 @@ import {
   type Invitation,
   type LeaderboardEntry,
   type Lesson,
+  type PlacementAttempt,
   type ProgressSummary,
+  type SrsCard,
   type ValidateInvitationResponse,
 } from "./lib/api";
 import "./App.css";
@@ -58,6 +62,8 @@ function App() {
   const [progress, setProgress] = useState<ProgressSummary | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [placementAttempts, setPlacementAttempts] = useState<PlacementAttempt[]>([]);
+  const [srsCards, setSrsCards] = useState<SrsCard[]>([]);
   const [latestInviteToken, setLatestInviteToken] = useState<string | null>(null);
   const [inviteValidation, setInviteValidation] = useState<ValidateInvitationResponse | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>(() => readCompletedLessons());
@@ -104,19 +110,25 @@ function App() {
 
   const loadUserData = async () => {
     try {
-      const [prog, prof, invs] = await Promise.all([
+      const [prog, prof, invs, placements, cards] = await Promise.all([
         api.getProgressSummary(),
         api.getProfile(),
         api.getInvitations(),
+        api.getPlacementHistory(),
+        api.getSrsCards(),
       ]);
       setProgress(prog);
       setDisplayName(prof.display_name ?? "");
       setNativeModeEnabled(prof.native_mode_enabled);
       setLeaderboardOptIn(prof.leaderboard_opt_in);
       setInvitations(invs);
+      setPlacementAttempts(placements);
+      setSrsCards(cards);
     } catch {
       setProgress(null);
       setInvitations([]);
+      setPlacementAttempts([]);
+      setSrsCards([]);
     }
   };
 
@@ -143,22 +155,28 @@ function App() {
         const me = await api.getMe();
         if (!active) return;
         setUser(me);
-        const [prog, prof, invs] = await Promise.all([
-          api.getProgressSummary(),
-          api.getProfile(),
-          api.getInvitations(),
-        ]);
+        const [prog, prof, invs, placements, cards] = await Promise.all([
+        api.getProgressSummary(),
+        api.getProfile(),
+        api.getInvitations(),
+        api.getPlacementHistory(),
+        api.getSrsCards(),
+      ]);
         if (!active) return;
         setProgress(prog);
         setDisplayName(prof.display_name ?? "");
         setNativeModeEnabled(prof.native_mode_enabled);
       setLeaderboardOptIn(prof.leaderboard_opt_in);
         setInvitations(invs);
+      setPlacementAttempts(placements);
+      setSrsCards(cards);
       } catch {
         if (!active) return;
         setUser(null);
         setProgress(null);
         setInvitations([]);
+      setPlacementAttempts([]);
+      setSrsCards([]);
       } finally {
         if (active) setBooting(false);
       }
@@ -228,6 +246,8 @@ function App() {
       setNativeModeEnabled(false);
       setLeaderboardOptIn(false);
       setInvitations([]);
+      setPlacementAttempts([]);
+      setSrsCards([]);
       setLatestInviteToken(null);
       setInviteValidation(null);
       setActiveTab("learn");
@@ -337,6 +357,67 @@ function App() {
       showNotice("Undangan berhasil dicabut.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mencabut undangan.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleSubmitPlacement = async (score: number, totalQuestions: number) => {
+    setError(null);
+    setNotice(null);
+    setBusyAction("placement:submit");
+    try {
+      const attempt = await api.submitPlacement({ score, total_questions: totalQuestions });
+      setPlacementAttempts((prev) => [attempt, ...prev]);
+      showNotice(
+        nativeModeEnabled
+          ? `Placement saved! Level: ${attempt.cefr_level}`
+          : `Placement tersimpan! Level: ${attempt.cefr_level}`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan placement.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleCreateSrsCard = async (
+    frontText: string,
+    backText: string,
+    contextNote?: string
+  ) => {
+    setError(null);
+    setNotice(null);
+    setBusyAction("srs:create");
+    try {
+      const created = await api.createSrsCard({
+        front_text: frontText,
+        back_text: backText,
+        context_note: contextNote ?? null,
+      });
+      setSrsCards((prev) => [created, ...prev]);
+      showNotice(nativeModeEnabled ? "Card added!" : "Kartu ditambahkan!");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menambah kartu SRS.");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleReviewSrsCard = async (cardId: string, quality: number) => {
+    setError(null);
+    setNotice(null);
+    setBusyAction(`srs:review:${cardId}`);
+    try {
+      const updated = await api.reviewSrsCard(cardId, quality);
+      setSrsCards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      showNotice(
+        nativeModeEnabled
+          ? `Reviewed! Next in ${updated.interval_days}d.`
+          : `Direview! Jadwal ulang ${updated.interval_days} hari.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mereview kartu SRS.");
     } finally {
       setBusyAction(null);
     }
@@ -505,6 +586,19 @@ function App() {
               <>
               <CatCompanionCard totalXp={progress?.total_xp ?? 0} completedLessons={progress?.completed_lessons ?? 0} nativeModeEnabled={nativeModeEnabled} />
               <LifeModeCard nativeModeEnabled={nativeModeEnabled} />
+              <PlacementCard
+                nativeModeEnabled={nativeModeEnabled}
+                attempts={placementAttempts}
+                busyAction={busyAction}
+                onSubmit={handleSubmitPlacement}
+              />
+              <SrsCardPanel
+                nativeModeEnabled={nativeModeEnabled}
+                cards={srsCards}
+                busyAction={busyAction}
+                onCreate={handleCreateSrsCard}
+                onReview={handleReviewSrsCard}
+              />
               <CourseList
                 nativeModeEnabled={nativeModeEnabled}
                 courses={courses}
@@ -570,6 +664,7 @@ function App() {
 }
 
 export default App;
+
 
 
 
